@@ -21,6 +21,12 @@ public interface IAudioPlayer
     void Play(string url);
     void Stop();
     void SetVolume(double volume);
+
+    /// <summary>
+    /// Título, artista y carátula para los controles multimedia del sistema
+    /// (en Windows: panel de volumen y teclas multimedia). Por defecto no hace nada.
+    /// </summary>
+    void SetMetadata(string title, string? artist, string? imageUrl) { }
 }
 
 /// <summary>Implementación vacía para plataformas sin reproductor (evita que la app falle).</summary>

@@ -15,6 +15,7 @@
             <conv:FavoriteColorConverter x:Key="FavoriteColor" />
             <conv:CurrentColorConverter x:Key="CurrentColor" />
             <conv:StatusColorConverter x:Key="StatusColor" />
+            <conv:IsNotEmptyConverter x:Key="IsNotEmpty" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

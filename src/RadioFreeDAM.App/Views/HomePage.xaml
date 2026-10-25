@@ -53,6 +53,27 @@
                         </Grid>
                     </Border>
 
+                    <!-- ===== Continuar escuchando ===== -->
+                    <Border IsVisible="{Binding ShowContinue}" Margin="16,18,16,0" Padding="12" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 20" Background="{StaticResource MiniPlayerBrush}">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ContinueListeningCommand}" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="64,*,Auto" ColumnSpacing="14">
+                            <Border Style="{StaticResource Artwork}" WidthRequest="64" HeightRequest="64" StrokeShape="RoundRectangle 14">
+                                <Image Source="{Binding ContinueEntry.Image}" Aspect="AspectFill" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Continuar escuchando" Style="{StaticResource Overline}" TextColor="{StaticResource Primary}" FontSize="10.5" />
+                                <Label Text="{Binding ContinueEntry.Name}" Style="{StaticResource ItemTitle}" FontSize="16" />
+                                <Label Text="{Binding ContinueEntry.LastPlayedText}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Play}" IconSize="24" Diameter="48"
+                                          IconColor="#0D0D12" Fill="{StaticResource WhiteBrush}"
+                                          Command="{Binding ContinueListeningCommand}" />
+                        </Grid>
+                    </Border>
+
                     <!-- ===== Escuchado recientemente (historial) ===== -->
                     <Grid ColumnDefinitions="*,Auto" Padding="20,0,8,0" Margin="0,24,0,10">
                         <VerticalStackLayout VerticalOptions="Center" Spacing="1">
@@ -95,6 +116,85 @@
                                         </Grid>
                                         <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}" FontSize="13.5" />
                                         <Label Text="{Binding LastPlayedText}" Style="{StaticResource Caption}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </HorizontalStackLayout>
+                    </ScrollView>
+
+                    <!-- ===== Lo más escuchado en tu ciudad ===== -->
+                    <Grid ColumnDefinitions="*,Auto" Padding="20,0,8,0" Margin="0,26,0,10">
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="1">
+                            <HorizontalStackLayout Spacing="6">
+                                <c:IconView Glyph="{x:Static c:Icons.Place}" IconColor="{StaticResource Primary}" IconSize="18" />
+                                <Label Text="{Binding NearbyTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="TailTruncation" MaxLines="1" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding NearbySubtitle}" Style="{StaticResource Caption}" IsVisible="{Binding HasNearby}" />
+                        </VerticalStackLayout>
+                        <c:IconButton Grid.Column="1" Glyph="{x:Static c:Icons.Refresh}" IconSize="20"
+                                      IconColor="{StaticResource TextSecondary}" Command="{Binding RefreshNearbyCommand}"
+                                      IsVisible="{Binding HasNearby}" SemanticProperties.Description="Actualizar" />
+                    </Grid>
+
+                    <!-- Pedir permiso -->
+                    <Border IsVisible="{Binding ShowNearbyPrompt}" Style="{StaticResource Card}" Margin="16,0">
+                        <VerticalStackLayout Spacing="12">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                        BackgroundColor="{StaticResource PrimarySoft}">
+                                    <c:IconView Glyph="{x:Static c:Icons.TrendingUp}" IconColor="{StaticResource Primary}" IconSize="22" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                    <Label Text="Descubre lo que suena en tu ciudad" FontAttributes="Bold" />
+                                    <Label Text="Te mostramos las emisoras más escuchadas ahora mismo cerca de ti."
+                                           Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap" />
+                                </VerticalStackLayout>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button Text="Usar mi ubicación" HeightRequest="44" FontSize="14" Command="{Binding EnableLocationCommand}" />
+                                <Button Grid.Column="1" Text="Aproximada" Style="{StaticResource SecondaryButton}" HeightRequest="44" FontSize="14"
+                                        Command="{Binding UseApproximateLocationCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <ActivityIndicator IsRunning="{Binding IsNearbyLoading}" IsVisible="{Binding IsNearbyLoading}" HeightRequest="30" Margin="0,8" />
+
+                    <Label Text="{Binding NearbyError}" Style="{StaticResource BodySecondary}" Margin="20,0"
+                           IsVisible="{Binding NearbyError, Converter={StaticResource IsNotEmpty}}" />
+
+                    <!-- Ranking -->
+                    <ScrollView IsVisible="{Binding HasNearby}" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                        <HorizontalStackLayout Spacing="12" Padding="16,0" BindableLayout.ItemsSource="{Binding Nearby}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:RankedStation">
+                                    <VerticalStackLayout WidthRequest="140" Spacing="6">
+                                        <VerticalStackLayout.GestureRecognizers>
+                                            <TapGestureRecognizer
+                                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=PlayNearbyCommand}"
+                                                CommandParameter="{Binding .}" />
+                                        </VerticalStackLayout.GestureRecognizers>
+                                        <Grid WidthRequest="140" HeightRequest="140">
+                                            <Border Style="{StaticResource Artwork}" StrokeShape="RoundRectangle 18">
+                                                <Image Source="{Binding Station.Logo}" Aspect="AspectFill" />
+                                            </Border>
+                                            <!-- Puesto en el ranking -->
+                                            <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                    Background="{StaticResource AccentGradient}" Margin="8"
+                                                    HorizontalOptions="Start" VerticalOptions="Start">
+                                                <Label Text="{Binding RankText}" FontAttributes="Bold" FontSize="15"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Border Style="{StaticResource Pill}" Margin="8" Padding="7,3" BackgroundColor="#CC0D0D12"
+                                                    HorizontalOptions="End" VerticalOptions="End" IsVisible="{Binding Station.IsTrending}">
+                                                <HorizontalStackLayout Spacing="3">
+                                                    <c:IconView Glyph="{x:Static c:Icons.TrendingUp}" IconColor="{StaticResource Success}" IconSize="13" />
+                                                    <Label Text="Sube" FontSize="10.5" FontAttributes="Bold" TextColor="{StaticResource Success}" />
+                                                </HorizontalStackLayout>
+                                            </Border>
+                                        </Grid>
+                                        <Label Text="{Binding Station.Name}" Style="{StaticResource ItemTitle}" FontSize="13.5" />
+                                        <Label Text="{Binding MetaText}" Style="{StaticResource Caption}" FontSize="12" />
                                     </VerticalStackLayout>
                                 </DataTemplate>
                             </BindableLayout.ItemTemplate>

@@ -42,6 +42,23 @@ public class StationService(ApiClient api)
         Country = d.Country,
         Codec = d.Codec,
         Bitrate = d.Bitrate,
-        Homepage = d.Homepage
+        Homepage = d.Homepage,
+        ClickCount = d.ClickCount,
+        ClickTrend = d.ClickTrend,
+        Votes = d.Votes,
+        DistanceKm = d.DistanceKm
     };
+
+    /// <summary>Lo más escuchado cerca. Sin coordenadas, la API usa la ubicación aproximada por IP.</summary>
+    public Task<NearbyResult> GetNearbyAsync(double? lat, double? lon, CancellationToken ct = default)
+    {
+        var path = lat is not null && lon is not null
+            ? FormattableString.Invariant($"/api/stations/nearby?lat={lat:0.####}&lon={lon:0.####}")
+            : "/api/stations/nearby";
+        return api.GetAsync<NearbyResult>(path, ct);
+    }
+
+    /// <summary>Canción que suena ahora en la emisora (si la emisora la envía).</summary>
+    public Task<NowPlayingInfo> GetNowPlayingAsync(string streamUrl, CancellationToken ct = default) =>
+        api.GetAsync<NowPlayingInfo>("/api/stations/nowplaying?url=" + Uri.EscapeDataString(streamUrl), ct);
 }

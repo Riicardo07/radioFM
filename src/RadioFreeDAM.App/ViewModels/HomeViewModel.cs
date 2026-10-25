@@ -15,6 +15,8 @@ public partial class HomeViewModel : BaseViewModel
     private readonly SpotifyService _spotify;
     private readonly HistoryService _history;
     private readonly SessionService _session;
+    private readonly LocationService _location;
+    private bool _nearbyAsked;
     private CancellationTokenSource? _searchCts;
     private bool _loadedOnce;
     private bool _suppressGenreReload;
@@ -25,6 +27,7 @@ public partial class HomeViewModel : BaseViewModel
         SpotifyService spotify,
         HistoryService history,
         SessionService session,
+        LocationService location,
         PlayerViewModel player)
     {
         _stations = stations;
@@ -32,6 +35,7 @@ public partial class HomeViewModel : BaseViewModel
         _spotify = spotify;
         _history = history;
         _session = session;
+        _location = location;
         Player = player;
         Title = "Inicio";
 
@@ -45,6 +49,22 @@ public partial class HomeViewModel : BaseViewModel
     public ObservableCollection<Station> Stations { get; } = new();
     public ObservableCollection<GenreChip> Genres { get; } = new();
     public ObservableCollection<HistoryEntryDto> Recent { get; } = new();
+    public ObservableCollection<RankedStation> Nearby { get; } = new();
+
+    // ---- Continuar escuchando
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowContinue))]
+    private HistoryEntryDto? continueEntry;
+
+    public bool ShowContinue => ContinueEntry is not null && !Player.HasMedia;
+
+    // ---- Lo más escuchado cerca
+    [ObservableProperty] private string nearbyTitle = "Lo más escuchado cerca de ti";
+    [ObservableProperty] private string nearbySubtitle = "Según las escuchas de las últimas 24 horas";
+    [ObservableProperty] private bool isNearbyLoading;
+    [ObservableProperty] private bool hasNearby;
+    [ObservableProperty] private string? nearbyError;
+    [ObservableProperty] private bool showNearbyPrompt;
 
     [ObservableProperty] private string searchText = string.Empty;
 
@@ -115,7 +135,122 @@ public partial class HomeViewModel : BaseViewModel
         _suppressGenreReload = false;
 
         await LoadAsync();
+        await InitNearbyAsync();
     }
+
+    // =========================================================== lo más escuchado cerca
+
+    /// <summary>
+    /// La primera vez pregunta si puede usar la ubicación; después recuerda la respuesta.
+    /// </summary>
+    private async Task InitNearbyAsync()
+    {
+        switch (_location.Mode)
+        {
+            case LocationMode.Precise:
+            case LocationMode.Approximate:
+                await LoadNearbyAsync();
+                break;
+
+            case LocationMode.Off:
+                ShowNearbyPrompt = true;
+                break;
+
+            default:
+                if (_nearbyAsked) return;
+                _nearbyAsked = true;
+                var allow = await ConfirmAsync(
+                    "Lo más escuchado en tu ciudad",
+                    "¿Quieres que RadioFreeDAM use tu ubicación para recomendarte las emisoras que más se escuchan ahora cerca de ti?\n\nSolo se usa para esto y puedes cambiarlo cuando quieras.",
+                    "Permitir", "Ahora no");
+                if (allow)
+                {
+                    _location.Mode = LocationMode.Precise;
+                    await LoadNearbyAsync();
+                }
+                else
+                {
+                    _location.Mode = LocationMode.Off;
+                    ShowNearbyPrompt = true;
+                }
+                break;
+        }
+    }
+
+    [RelayCommand]
+    private async Task EnableLocationAsync()
+    {
+        _location.Mode = LocationMode.Precise;
+        await LoadNearbyAsync();
+    }
+
+    [RelayCommand]
+    private async Task UseApproximateLocationAsync()
+    {
+        _location.Mode = LocationMode.Approximate;
+        await LoadNearbyAsync();
+    }
+
+    [RelayCommand]
+    private Task RefreshNearbyAsync() => LoadNearbyAsync();
+
+    private async Task LoadNearbyAsync()
+    {
+        if (IsNearbyLoading) return;
+        ShowNearbyPrompt = false;
+        NearbyError = null;
+        IsNearbyLoading = true;
+        try
+        {
+            double? lat = null, lon = null;
+            var precise = false;
+            if (_location.Mode == LocationMode.Precise)
+            {
+                var loc = await _location.TryGetLocationAsync();
+                if (loc is not null)
+                {
+                    lat = loc.Latitude;
+                    lon = loc.Longitude;
+                    precise = true;
+                }
+            }
+
+            var result = await _stations.GetNearbyAsync(lat, lon);
+
+            Nearby.Clear();
+            var rank = 1;
+            foreach (var dto in result.Stations)
+            {
+                var station = StationService.ToStation(dto);
+                station.IsFavorite = _favorites.IsFavorite(station.Id);
+                Nearby.Add(new RankedStation(rank++, station));
+            }
+
+            NearbyTitle = result.Title;
+            var where = precise ? "tu ubicación" : "tu conexión (ubicación aproximada)";
+            NearbySubtitle = result.IsLocal
+                ? $"Ahora mismo · según {where}"
+                : $"Hay pocas emisoras cerca: lo más escuchado del país · según {where}";
+            HasNearby = Nearby.Count > 0;
+            if (!HasNearby) NearbyError = "No hemos encontrado emisoras cerca de ti.";
+        }
+        catch (ApiException ex)
+        {
+            NearbyError = ex.Message;
+            HasNearby = Nearby.Count > 0;
+        }
+        finally
+        {
+            IsNearbyLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private void PlayNearby(RankedStation item) => Player.Play(item.Station);
+
+    [RelayCommand]
+    private Task ContinueListeningAsync() =>
+        ContinueEntry is null ? Task.CompletedTask : Player.PlayHistoryAsync(ContinueEntry);
 
     private async Task LoadHistoryAsync()
     {
@@ -230,11 +365,13 @@ public partial class HomeViewModel : BaseViewModel
         Recent.Clear();
         foreach (var h in _history.Items.Take(12)) Recent.Add(h);
         HasRecent = Recent.Count > 0;
+        ContinueEntry = Recent.FirstOrDefault();
     }
 
     private void OnPlayerChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(PlayerViewModel.CurrentStation) or nameof(PlayerViewModel.Source)) SyncFlags();
+        if (e.PropertyName == nameof(PlayerViewModel.HasMedia)) OnPropertyChanged(nameof(ShowContinue));
     }
 
     /// <summary>Corazones y emisora "sonando" coherentes con el resto de la app.</summary>

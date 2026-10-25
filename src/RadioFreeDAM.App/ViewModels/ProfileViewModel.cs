@@ -11,6 +11,7 @@ public partial class ProfileViewModel(
     FavoritesService favorites,
     HistoryService history,
     SpotifyStationsService spotifyStations,
+    YouTubeStationsService youTubeStations,
     SettingsService settings,
     PlayerViewModel player) : BaseViewModel
 {
@@ -35,7 +36,10 @@ public partial class ProfileViewModel(
 
         try
         {
-            SpotifyCount = (await spotifyStations.GetAsync()).Count;
+            var spotifyTask = spotifyStations.GetAsync();
+            var youTubeTask = youTubeStations.GetAsync();
+            await Task.WhenAll(spotifyTask, youTubeTask);
+            SpotifyCount = spotifyTask.Result.Count + youTubeTask.Result.Count;
             await history.LoadAsync();
             UpdateHistoryStats();
         }

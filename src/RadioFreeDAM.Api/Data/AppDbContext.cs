@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<SpotifyStation> SpotifyStations => Set<SpotifyStation>();
     public DbSet<PlayHistoryEntry> PlayHistory => Set<PlayHistoryEntry>();
+    public DbSet<YouTubeStation> YouTubeStations => Set<YouTubeStation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -77,6 +78,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             // Una fila por emisora y usuario; se consulta ordenando por última escucha.
             e.HasIndex(h => new { h.UserId, h.Kind, h.ItemId }).IsUnique();
             e.HasIndex(h => new { h.UserId, h.LastPlayedAt });
+        });
+
+        modelBuilder.Entity<YouTubeStation>(e =>
+        {
+            e.ToTable("youtube_stations");
+            e.Property(s => s.Kind).HasMaxLength(16).IsRequired();
+            e.Property(s => s.YouTubeId).HasMaxLength(64).IsRequired();
+            e.Property(s => s.Name).HasMaxLength(200).IsRequired();
+            e.Property(s => s.ImageUrl).HasMaxLength(1000);
+
+            e.HasOne(s => s.User)
+             .WithMany(u => u.YouTubeStations)
+             .HasForeignKey(s => s.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(s => new { s.UserId, s.Kind, s.YouTubeId }).IsUnique();
         });
     }
 }

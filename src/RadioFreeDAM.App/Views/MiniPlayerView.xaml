@@ -29,6 +29,8 @@
                              Color="{StaticResource Success}" IsVisible="{Binding IsLive}" />
                     <BoxView WidthRequest="6" HeightRequest="6" CornerRadius="3" VerticalOptions="Center"
                              Color="{StaticResource SpotifyGreen}" IsVisible="{Binding IsSpotify}" />
+                    <BoxView WidthRequest="6" HeightRequest="6" CornerRadius="3" VerticalOptions="Center"
+                             Color="{StaticResource YouTubeRed}" IsVisible="{Binding IsYouTube}" />
                     <Label Text="{Binding MiniStatusText}" Style="{StaticResource Caption}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>

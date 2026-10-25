@@ -17,6 +17,10 @@ public partial class Station : ObservableObject
     public string? Codec { get; set; }
     public int Bitrate { get; set; }
     public string? Homepage { get; set; }
+    public int ClickCount { get; set; }
+    public int ClickTrend { get; set; }
+    public int Votes { get; set; }
+    public double? DistanceKm { get; set; }
 
     [ObservableProperty]
     private bool isFavorite;
@@ -44,4 +48,16 @@ public partial class Station : ObservableObject
     public string Quality => Bitrate > 0
         ? $"{Codec?.ToUpperInvariant()} {Bitrate} kbps".Trim()
         : (Codec?.ToUpperInvariant() ?? string.Empty);
+
+    /// <summary>"Hoy: 1,2 mil escuchas" para los rankings.</summary>
+    public string PopularityText => ClickCount switch
+    {
+        <= 0 => "Radio online",
+        < 1000 => $"{ClickCount} escuchas hoy",
+        _ => $"{ClickCount / 1000d:0.#} mil escuchas hoy"
+    };
+
+    /// <summary>"A 3,2 km" si se conoce la distancia.</summary>
+    public string? DistanceText => DistanceKm is null ? null : DistanceKm < 1 ? "A menos de 1 km" : $"A {DistanceKm:0.#} km";
+    public bool IsTrending => ClickTrend > 0;
 }

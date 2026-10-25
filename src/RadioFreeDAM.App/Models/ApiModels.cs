@@ -9,7 +9,27 @@ public record LoginRequest(string Email, string Password);
 
 public record StationDto(
     string Id, string Name, string StreamUrl, string? FaviconUrl,
-    string? Tags, string? Country, string? Codec, int Bitrate, string? Homepage);
+    string? Tags, string? Country, string? Codec, int Bitrate, string? Homepage,
+    int ClickCount = 0, int ClickTrend = 0, int Votes = 0, string? State = null, double? DistanceKm = null);
+
+/// <summary>Lo más escuchado cerca del usuario (respuesta de /api/stations/nearby).</summary>
+public record NearbyResult(
+    string Title, string? City, string? Region, string? Country, string? CountryCode,
+    string Source, bool IsLocal, List<StationDto> Stations);
+
+/// <summary>Canción que suena ahora en una emisora.</summary>
+public record NowPlayingInfo(bool Available, string? Title, string? Artist, string? Song);
+
+/// <summary>Emisora creada a partir de un link de YouTube.</summary>
+public record YouTubeStationDto(
+    int Id, string Kind, string YouTubeId, string Name, string? ImageUrl,
+    string PlayUrl, string OpenUrl, DateTime CreatedAt)
+{
+    public string Image => string.IsNullOrWhiteSpace(ImageUrl) ? "radio_placeholder.png" : ImageUrl!;
+    public string KindLabel => Kind == "video" ? "Vídeo de YouTube" : "Playlist de YouTube";
+}
+
+public record AddYouTubeStationRequest(string Url);
 
 public record Genre(string Id, string Name, string Emoji)
 {
@@ -45,8 +65,9 @@ public record HistoryEntryDto(
     string PlayUrl, int PlayCount, DateTime FirstPlayedAt, DateTime LastPlayedAt)
 {
     public bool IsSpotify => Kind == "spotify";
+    public bool IsYouTube => Kind == "youtube";
     public string Image => string.IsNullOrWhiteSpace(ImageUrl) ? "radio_placeholder.png" : ImageUrl!;
-    public string SourceLabel => IsSpotify ? "Spotify" : "Radio";
+    public string SourceLabel => Kind switch { "spotify" => "Spotify", "youtube" => "YouTube", _ => "Radio" };
 
     /// <summary>"Hace 5 min", "Ayer, 21:40"...</summary>
     public string LastPlayedText => Helpers.TimeText.Relative(LastPlayedAt);

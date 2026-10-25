@@ -28,6 +28,8 @@
     <Color x:Key="DangerSoft">#26FF5C70</Color>
     <Color x:Key="SpotifyGreen">#1ED760</Color>
     <Color x:Key="SpotifySoft">#261ED760</Color>
+    <Color x:Key="YouTubeRed">#FF3B30</Color>
+    <Color x:Key="YouTubeSoft">#26FF3B30</Color>
 
     <SolidColorBrush x:Key="PrimaryBrush" Color="#FF4D6D" />
     <SolidColorBrush x:Key="SurfaceBrush" Color="#16161E" />
@@ -35,6 +37,7 @@
     <SolidColorBrush x:Key="SurfaceHighestBrush" Color="#292936" />
     <SolidColorBrush x:Key="WhiteBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="SpotifyBrush" Color="#1ED760" />
+    <SolidColorBrush x:Key="YouTubeBrush" Color="#FF3B30" />
 
     <!-- Degradado de marca (logo, avatar, portada del reproductor) -->
     <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
@@ -50,6 +53,11 @@
 
     <LinearGradientBrush x:Key="SpotifyGlow" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#331ED760" Offset="0" />
+        <GradientStop Color="#000D0D12" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="YouTubeGlow" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#33FF3B30" Offset="0" />
         <GradientStop Color="#000D0D12" Offset="1" />
     </LinearGradientBrush>
 

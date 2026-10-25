@@ -17,7 +17,7 @@ public interface IHistoryService
 public class HistoryService(IHistoryRepository history, IUserRepository users) : IHistoryService
 {
     private const int MaxLimit = 100;
-    private static readonly string[] Kinds = { "radio", "spotify" };
+    private static readonly string[] Kinds = { "radio", "spotify", "youtube" };
 
     public async Task<ServiceResult<List<HistoryEntryDto>>> GetAsync(int userId, int? limit, CancellationToken ct = default)
     {
@@ -43,6 +43,8 @@ public class HistoryService(IHistoryRepository history, IUserRepository users) :
             return Fail(ServiceError.Validation, "La dirección de reproducción no es válida.");
         if (kind == "spotify" && !playUrl.StartsWith("https://open.spotify.com/embed/", StringComparison.OrdinalIgnoreCase))
             return Fail(ServiceError.Validation, "La dirección de Spotify no es válida.");
+        if (kind == "youtube" && !YouTubeClient.IsYouTubeUrl(playUrl))
+            return Fail(ServiceError.Validation, "La dirección de YouTube no es válida.");
 
         if (await users.GetByIdAsync(userId, ct) is null)
             return Fail(ServiceError.Unauthorized, "La sesión ya no es válida.");

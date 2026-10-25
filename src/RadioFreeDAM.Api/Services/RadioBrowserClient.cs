@@ -26,6 +26,12 @@ public class RadioBrowserStation
     [JsonPropertyName("bitrate")] public int Bitrate { get; set; }
     [JsonPropertyName("clickcount")] public int ClickCount { get; set; }
     [JsonPropertyName("lastcheckok")] public int LastCheckOk { get; set; }
+    [JsonPropertyName("clicktrend")] public int ClickTrend { get; set; }
+    [JsonPropertyName("votes")] public int Votes { get; set; }
+    [JsonPropertyName("state")] public string? State { get; set; }
+    [JsonPropertyName("countrycode")] public string? CountryCode { get; set; }
+    [JsonPropertyName("geo_lat")] public double? GeoLat { get; set; }
+    [JsonPropertyName("geo_long")] public double? GeoLong { get; set; }
 }
 
 public class RadioBrowserException(string message, Exception? inner = null) : Exception(message, inner);
@@ -33,6 +39,9 @@ public class RadioBrowserException(string message, Exception? inner = null) : Ex
 public interface IRadioBrowserClient
 {
     Task<List<RadioBrowserStation>> SearchAsync(string? name, string? tag, string? countryCode, int limit, CancellationToken ct = default);
+
+    /// <summary>Búsqueda con parámetros libres de Radio Browser (p. ej. countrycode, state, has_geo_info).</summary>
+    Task<List<RadioBrowserStation>> SearchAsync(IDictionary<string, string> parameters, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -57,7 +66,19 @@ public class RadioBrowserClient(HttpClient http, IOptions<RadioBrowserOptions> o
         if (!string.IsNullOrWhiteSpace(tag)) query.Add("tag=" + Uri.EscapeDataString(tag.Trim()));
         if (!string.IsNullOrWhiteSpace(countryCode)) query.Add("countrycode=" + Uri.EscapeDataString(countryCode.Trim()));
 
-        var path = "/json/stations/search?" + string.Join('&', query);
+        return await GetAsync("/json/stations/search?" + string.Join('&', query), ct);
+    }
+
+    public Task<List<RadioBrowserStation>> SearchAsync(IDictionary<string, string> parameters, CancellationToken ct = default)
+    {
+        var query = new Dictionary<string, string>(parameters) { ["hidebroken"] = "true" };
+        var path = "/json/stations/search?" + string.Join('&',
+            query.Select(kv => $"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(kv.Value)}"));
+        return GetAsync(path, ct);
+    }
+
+    private async Task<List<RadioBrowserStation>> GetAsync(string path, CancellationToken ct)
+    {
         Exception? last = null;
 
         foreach (var server in _opt.Servers)
