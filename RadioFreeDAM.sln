@@ -8,6 +8,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RadioFreeDAM.Api", "src\Rad
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RadioFreeDAM.App", "src\RadioFreeDAM.App\RadioFreeDAM.App.csproj", "{11EBB019-17A7-4D43-8A7E-C9484F714993}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{04DD54E5-A894-4B24-89FC-57F5CF005791}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "RadioFreeDAM.Api.Tests", "tests\RadioFreeDAM.Api.Tests\RadioFreeDAM.Api.Tests.csproj", "{07A5708A-3056-46DA-BD29-70CEDE3E0AF5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,11 +28,16 @@ Global
 		{11EBB019-17A7-4D43-8A7E-C9484F714993}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{11EBB019-17A7-4D43-8A7E-C9484F714993}.Release|Any CPU.Build.0 = Release|Any CPU
 		{11EBB019-17A7-4D43-8A7E-C9484F714993}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{07A5708A-3056-46DA-BD29-70CEDE3E0AF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{07A5708A-3056-46DA-BD29-70CEDE3E0AF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{07A5708A-3056-46DA-BD29-70CEDE3E0AF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{07A5708A-3056-46DA-BD29-70CEDE3E0AF5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{07A5708A-3056-46DA-BD29-70CEDE3E0AF5} = {04DD54E5-A894-4B24-89FC-57F5CF005791}
 		{9E3C25ED-C4EB-4434-AB09-8C11542886A1} = {3DC96D05-23DD-4BB7-A308-61BAF8746B4A}
 		{11EBB019-17A7-4D43-8A7E-C9484F714993} = {3DC96D05-23DD-4BB7-A308-61BAF8746B4A}
 	EndGlobalSection

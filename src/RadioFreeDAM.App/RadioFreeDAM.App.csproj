@@ -20,6 +20,12 @@
     <!-- Windows sin empaquetar (se ejecuta directamente desde Visual Studio) -->
     <WindowsPackageType>None</WindowsPackageType>
 
+    <!--
+      MVVMTK0045: el kit MVVM recomienda propiedades parciales solo para apps WinUI compiladas con AOT.
+      Esta app no se publica con AOT, así que los campos [ObservableProperty] son correctos y más legibles.
+    -->
+    <NoWarn>$(NoWarn);MVVMTK0045</NoWarn>
+
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>

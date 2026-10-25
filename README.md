@@ -2,6 +2,10 @@
 
 Plataforma de radio online multiplataforma — Proyecto 01 · .NET MAUI + ASP.NET Core · Curso 2026–2027.
 
+[![CI](https://github.com/Riicardo07/radiofm/actions/workflows/ci.yml/badge.svg)](https://github.com/Riicardo07/radiofm/actions/workflows/ci.yml)
+
+> 📘 **[Guía de defensa del proyecto](docs/GUIA_DEFENSA.md)**: arquitectura, recorridos de las peticiones, preguntas probables y guion del vídeo.
+
 Permite escuchar emisoras reales, buscarlas por nombre o por género (incluye **Rap / Hip-Hop** y **Trap / Urbano**), registrarse, iniciar sesión y guardar emisoras favoritas que se conservan en una base de datos aunque se cierre la app o se reinicie la API. Desde el reproductor se puede saltar a **Spotify** para seguir escuchando.
 
 ---
@@ -47,6 +51,8 @@ Recorridos:
 - `Controllers/` — reciben la petición HTTP y devuelven el código de estado. No tienen lógica.
 - `Services/` — reglas de negocio (validaciones, duplicados, JWT, adaptación del catálogo).
 - `Repositories/` + `Data/` — único acceso a la base de datos (EF Core).
+
+**Tests (`tests/RadioFreeDAM.Api.Tests`)** — pruebas automáticas de los servicios de la API.
 
 ---
 
@@ -199,6 +205,15 @@ La app no descarga ni extrae el audio de Spotify (lo prohíben sus condiciones d
 - **Playlists de YouTube.** La pestaña Playlists acepta links de Spotify y de YouTube (listas o vídeos); se reproducen en la pestaña Reproductor y nunca a la vez que la radio.
 - **Temporizador de apagado** (15 min a 2 h), **compartir** lo que suena, **continuar escuchando** en Inicio y **controles multimedia de Windows** (título y canción en el panel de volumen y teclas multimedia).
 - **Registro de errores:** si la app se cierra inesperadamente, el motivo queda en `crash.log` junto al ejecutable.
+
+## Calidad y seguridad
+
+- **Tests automáticos** (`tests/RadioFreeDAM.Api.Tests`, xUnit + SQLite en memoria): registro y login, favoritas, historial, catálogo, «cerca de ti» y reconocimiento de links. `dotnet test` o el script `scripts/compilar-y-ejecutar.bat` (resultado en `logs/06-tests.log`). Se ejecutan en GitHub Actions en cada push.
+- **Sin secretos en el repositorio:** la clave JWT de `appsettings.json` está vacía. En desarrollo la API genera una aleatoria la primera vez y la guarda en `appsettings.Local.json` (ignorado por git). En producción se define con la variable de entorno `Jwt__Key`.
+- **Límite de intentos** en login y registro: 10 por minuto y por IP (HTTP 429).
+- **Documentación OpenAPI** en desarrollo: `http://localhost:5080/openapi/v1.json`.
+- **Protección SSRF:** al leer la canción que suena, la API nunca se conecta a direcciones de la red interna.
+- **Registro de errores** de la app en `crash.log`.
 
 ## 7. ¿Y la Play Store?
 
