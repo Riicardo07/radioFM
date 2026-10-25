@@ -39,5 +39,18 @@ public record FavoriteDto(
     string? Country,
     DateTime AddedAt);
 
+// ---- Emisoras Spotify ----
+public record AddSpotifyStationRequest(string? Url);
+
+public record SpotifyStationDto(
+    int Id,
+    string Kind,
+    string SpotifyId,
+    string Name,
+    string? ImageUrl,
+    string EmbedUrl,
+    string OpenUrl,
+    DateTime CreatedAt);
+
 // ---- Errores ----
 public record ErrorResponse(string Message);

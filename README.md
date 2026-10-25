@@ -122,6 +122,9 @@ Por defecto se usa SQLite (persiste en disco tras reiniciar la API). Para usar u
 | GET | `/api/favorites` | JWT | 200, 401 |
 | POST | `/api/favorites` | JWT | 201, 400, 401, 409 (duplicada) |
 | DELETE | `/api/favorites/{stationId}` | JWT | 204, 401, 404 |
+| GET | `/api/spotify-stations` | JWT | 200, 401 |
+| POST | `/api/spotify-stations` `{ "url": "…" }` | JWT | 201, 400, 404 (privada/no existe), 409, 502 |
+| DELETE | `/api/spotify-stations/{id}` | JWT | 204, 401, 404 |
 
 Hay ejemplos listos en `src/RadioFreeDAM.Api/RadioFreeDAM.Api.http`.
 
@@ -159,6 +162,16 @@ Reglas de negocio implementadas:
 - La conexión con Spotify se hace por **enlaces** (`spotify:search:…` o `open.spotify.com`). Reproducir canciones de Spotify *dentro* de la app exigiría su SDK oficial, una app registrada en Spotify for Developers y cuenta Premium del usuario; queda como posible ampliación.
 
 ---
+
+### Emisoras Spotify (crear emisoras con links de playlists)
+
+En la pestaña **Spotify** pegas el link de una playlist o álbum (`https://open.spotify.com/playlist/…`, `spotify:playlist:…` o un link corto `spotify.link/…`) y se crea una emisora guardada en tu cuenta:
+
+1. La app envía el link a la API (`POST /api/spotify-stations`).
+2. La API extrae tipo e id, consulta el endpoint público **oEmbed** de Spotify (sin claves) para obtener título y portada y lo guarda en la BD (tabla `spotify_stations`, sin duplicados por usuario).
+3. Al tocar la emisora se abre el **reproductor oficial de Spotify** incrustado, que reproduce el contenido de la playlist. Sin sesión suenan fragmentos de 30 s; con **Iniciar sesión** se escuchan las canciones completas. La radio se para para que no suenen dos audios a la vez.
+
+La app no descarga ni extrae el audio de Spotify (lo prohíben sus condiciones de uso); usa su reproductor oficial.
 
 ## 7. ¿Y la Play Store?
 

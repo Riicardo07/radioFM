@@ -24,3 +24,14 @@ public record AddFavoriteRequest(
     string StationId, string Name, string StreamUrl, string? FaviconUrl, string? Tags, string? Country);
 
 public record ErrorResponse(string? Message);
+
+/// <summary>Emisora creada por el usuario a partir de un link de playlist/álbum de Spotify.</summary>
+public record SpotifyStationDto(
+    int Id, string Kind, string SpotifyId, string Name, string? ImageUrl,
+    string EmbedUrl, string OpenUrl, DateTime CreatedAt)
+{
+    public string Image => string.IsNullOrWhiteSpace(ImageUrl) ? "radio_placeholder.png" : ImageUrl!;
+    public string KindLabel => Kind == "album" ? "Álbum de Spotify" : "Playlist de Spotify";
+}
+
+public record AddSpotifyStationRequest(string Url);

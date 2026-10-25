@@ -7,6 +7,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
+    public DbSet<SpotifyStation> SpotifyStations => Set<SpotifyStation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,6 +39,23 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             // ...y no puede duplicarse para ese usuario.
             e.HasIndex(f => new { f.UserId, f.StationId }).IsUnique();
+        });
+
+        modelBuilder.Entity<SpotifyStation>(e =>
+        {
+            e.ToTable("spotify_stations");
+            e.Property(s => s.Kind).HasMaxLength(16).IsRequired();
+            e.Property(s => s.SpotifyId).HasMaxLength(32).IsRequired();
+            e.Property(s => s.Name).HasMaxLength(200).IsRequired();
+            e.Property(s => s.ImageUrl).HasMaxLength(1000);
+
+            e.HasOne(s => s.User)
+             .WithMany(u => u.SpotifyStations)
+             .HasForeignKey(s => s.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            // La misma playlist no se puede añadir dos veces al mismo usuario.
+            e.HasIndex(s => new { s.UserId, s.Kind, s.SpotifyId }).IsUnique();
         });
     }
 }
