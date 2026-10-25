@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:models="clr-namespace:RadioFreeDAM.App.Models"
+             xmlns:views="clr-namespace:RadioFreeDAM.App.Views"
+             x:Class="RadioFreeDAM.App.Views.FavoritesPage"
+             x:DataType="vm:FavoritesViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <VerticalStackLayout Padding="16,18,16,8" Spacing="2">
+            <Label Text="Tus favoritas" Style="{StaticResource TitleLabel}" />
+            <Label Text="{Binding CountText}" Style="{StaticResource SubtleLabel}" />
+        </VerticalStackLayout>
+
+        <Grid Grid.Row="1">
+            <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+                <CollectionView ItemsSource="{Binding Favorites}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="30,50" Spacing="12" IsVisible="{Binding IsEmpty}">
+                            <Label Text="♡" FontSize="52" HorizontalOptions="Center" TextColor="{StaticResource Primary}" />
+                            <Label Text="Aún no tienes favoritas" FontSize="18" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Pulsa ♡ en cualquier emisora para guardarla aquí."
+                                   Style="{StaticResource SubtleLabel}" HorizontalTextAlignment="Center" />
+                            <Button Text="Explorar emisoras" Command="{Binding GoToHomeCommand}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:Station">
+                            <Border Style="{StaticResource Card}" Margin="16,5" Padding="10">
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                        <Setter Property="StrokeThickness" Value="2" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceHigh}" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=PlayCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+
+                                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                                    <Border WidthRequest="56" HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                            BackgroundColor="{StaticResource SurfaceHigh}">
+                                        <Image Source="{Binding Logo}" Aspect="AspectFit" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Subtitle}" Style="{StaticResource SubtleLabel}" LineBreakMode="TailTruncation" />
+                                        <Label Text="● Sonando" FontSize="12" TextColor="{StaticResource Primary}" IsVisible="{Binding IsCurrent}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Text="✕" FontSize="20"
+                                            TextColor="{StaticResource TextSecondary}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:FavoritesViewModel}}, Path=RemoveCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               HeightRequest="44" VerticalOptions="Center" HorizontalOptions="Center" />
+
+            <VerticalStackLayout IsVisible="{Binding HasError}" Padding="30" Spacing="14" VerticalOptions="Center"
+                                 BackgroundColor="{StaticResource Background}">
+                <Label Text="⚠" FontSize="40" HorizontalOptions="Center" TextColor="{StaticResource Danger}" />
+                <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
+                <Button Text="Reintentar" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <views:MiniPlayerView Grid.Row="2" BindingContext="{Binding Player}" />
+    </Grid>
+</ContentPage>

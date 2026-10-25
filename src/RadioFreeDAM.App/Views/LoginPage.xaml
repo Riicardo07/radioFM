@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             x:Class="RadioFreeDAM.App.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <Grid>
+        <ScrollView IsVisible="{Binding IsRestoring, Converter={StaticResource InverseBool}}">
+            <VerticalStackLayout Padding="28,60,28,28" Spacing="16" MaximumWidthRequest="460">
+
+                <Image Source="radio_placeholder.png" WidthRequest="96" HeightRequest="96" HorizontalOptions="Center" />
+                <Label Text="RadioFreeDAM" Style="{StaticResource TitleLabel}" HorizontalOptions="Center" />
+                <Label Text="Tu radio online, tus emisoras favoritas" Style="{StaticResource SubtleLabel}"
+                       HorizontalOptions="Center" Margin="0,0,0,18" />
+
+                <Border Style="{StaticResource InputBorder}">
+                    <Entry Placeholder="Correo electrónico" Keyboard="Email" Text="{Binding Email}"
+                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" />
+                </Border>
+                <Border Style="{StaticResource InputBorder}">
+                    <Entry Placeholder="Contraseña" IsPassword="True" Text="{Binding Password}"
+                           ReturnType="Go" ReturnCommand="{Binding LoginCommand}" />
+                </Border>
+
+                <HorizontalStackLayout Spacing="4">
+                    <CheckBox IsChecked="{Binding RememberMe}" VerticalOptions="Center" />
+                    <Label Text="Recordar sesión" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorLabel}" />
+
+                <Grid>
+                    <Button Text="Entrar" Command="{Binding LoginCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                       Color="White" HeightRequest="26" HorizontalOptions="End" Margin="0,0,16,0" />
+                </Grid>
+
+                <Button Text="¿No tienes cuenta? Regístrate" Style="{StaticResource LinkButton}"
+                        Command="{Binding GoToRegisterCommand}" />
+                <Button Text="⚙ Ajustes del servidor" Style="{StaticResource LinkButton}"
+                        TextColor="{StaticResource TextSecondary}"
+                        Command="{Binding GoToSettingsCommand}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Comprobando sesión recordada -->
+        <VerticalStackLayout IsVisible="{Binding IsRestoring}" VerticalOptions="Center" Spacing="14">
+            <ActivityIndicator IsRunning="True" HeightRequest="40" />
+            <Label Text="Recuperando tu sesión…" Style="{StaticResource SubtleLabel}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

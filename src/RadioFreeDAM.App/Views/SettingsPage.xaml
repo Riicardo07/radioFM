@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             x:Class="RadioFreeDAM.App.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Ajustes del servidor">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="14" MaximumWidthRequest="520">
+            <Label Text="Dirección de la API" FontAttributes="Bold" />
+            <Border Style="{StaticResource InputBorder}">
+                <Entry Text="{Binding ApiUrl}" Keyboard="Url" Placeholder="http://192.168.1.40:5080"
+                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            </Border>
+
+            <Label Text="{Binding HelpText}" Style="{StaticResource SubtleLabel}" />
+
+            <Label Text="{Binding StatusMessage}" FontAttributes="Bold"
+                   TextColor="{Binding StatusOk, Converter={StaticResource StatusColor}}" />
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                <Button Text="Probar conexión" Style="{StaticResource SecondaryButton}"
+                        Command="{Binding TestCommand}" IsEnabled="{Binding IsNotBusy}" />
+                <Button Grid.Column="1" Text="Guardar" Command="{Binding SaveCommand}" />
+            </Grid>
+
+            <Button Text="Restaurar valor por defecto" Style="{StaticResource LinkButton}"
+                    Command="{Binding RestoreDefaultCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

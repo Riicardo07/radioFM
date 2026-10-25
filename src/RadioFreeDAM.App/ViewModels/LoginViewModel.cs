@@ -1,0 +1,82 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using RadioFreeDAM.App.Services;
+
+namespace RadioFreeDAM.App.ViewModels;
+
+public partial class LoginViewModel(AuthService auth, FavoritesService favorites) : BaseViewModel
+{
+    private bool _restoreTried;
+
+    [ObservableProperty]
+    private string email = string.Empty;
+
+    [ObservableProperty]
+    private string password = string.Empty;
+
+    [ObservableProperty]
+    private bool rememberMe = true;
+
+    [ObservableProperty]
+    private bool isRestoring;
+
+    /// <summary>Mejora "recordar sesión": al abrir la app entra directamente si había sesión guardada.</summary>
+    [RelayCommand]
+    private async Task AppearingAsync()
+    {
+        if (_restoreTried) return;
+        _restoreTried = true;
+
+        IsRestoring = true;
+        try
+        {
+            if (await auth.TryRestoreSessionAsync())
+                await EnterAppAsync(favorites);
+        }
+        finally
+        {
+            IsRestoring = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task LoginAsync()
+    {
+        ErrorMessage = null;
+        if (string.IsNullOrWhiteSpace(Email) || string.IsNullOrEmpty(Password))
+        {
+            ErrorMessage = "Introduce tu correo y tu contraseña.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            await auth.LoginAsync(Email, Password, RememberMe);
+            Password = string.Empty;
+            await EnterAppAsync(favorites);
+        }
+        catch (ApiException ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private Task GoToRegisterAsync() => Shell.Current.GoToAsync("register");
+
+    [RelayCommand]
+    private Task GoToSettingsAsync() => Shell.Current.GoToAsync("settings");
+
+    /// <summary>Carga las favoritas (para pintar los corazones) y entra en las pestañas principales.</summary>
+    public static async Task EnterAppAsync(FavoritesService favorites)
+    {
+        try { await favorites.LoadAsync(); }
+        catch (ApiException) { /* se reintentará en la pestaña Favoritos */ }
+        await Shell.Current.GoToAsync("//main/home");
+    }
+}
