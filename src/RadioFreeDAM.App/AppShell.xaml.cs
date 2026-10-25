@@ -11,6 +11,6 @@ public partial class AppShell : Shell
         // Pantallas que se apilan encima (no son pestañas).
         Routing.RegisterRoute("register", typeof(RegisterPage));
         Routing.RegisterRoute("settings", typeof(SettingsPage));
-        Routing.RegisterRoute("spotifyplayer", typeof(SpotifyPlayerPage));
+        Routing.RegisterRoute("history", typeof(HistoryPage));
     }
 }

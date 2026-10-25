@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<User> Users => Set<User>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<SpotifyStation> SpotifyStations => Set<SpotifyStation>();
+    public DbSet<PlayHistoryEntry> PlayHistory => Set<PlayHistoryEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,6 +57,26 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
             // La misma playlist no se puede añadir dos veces al mismo usuario.
             e.HasIndex(s => new { s.UserId, s.Kind, s.SpotifyId }).IsUnique();
+        });
+
+        modelBuilder.Entity<PlayHistoryEntry>(e =>
+        {
+            e.ToTable("play_history");
+            e.Property(h => h.Kind).HasMaxLength(16).IsRequired();
+            e.Property(h => h.ItemId).HasMaxLength(80).IsRequired();
+            e.Property(h => h.Name).HasMaxLength(200).IsRequired();
+            e.Property(h => h.Subtitle).HasMaxLength(200);
+            e.Property(h => h.ImageUrl).HasMaxLength(1000);
+            e.Property(h => h.PlayUrl).HasMaxLength(1000).IsRequired();
+
+            e.HasOne(h => h.User)
+             .WithMany(u => u.History)
+             .HasForeignKey(h => h.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            // Una fila por emisora y usuario; se consulta ordenando por última escucha.
+            e.HasIndex(h => new { h.UserId, h.Kind, h.ItemId }).IsUnique();
+            e.HasIndex(h => new { h.UserId, h.LastPlayedAt });
         });
     }
 }

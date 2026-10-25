@@ -52,3 +52,21 @@ Content-Type: application/json
 ### Quitar favorita
 DELETE {{api}}/api/favorites/demo-1
 Authorization: Bearer {{token}}
+
+### Historial
+GET {{api}}/api/history?limit=20
+Authorization: Bearer {{token}}
+
+### Registrar escucha
+POST {{api}}/api/history
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "kind": "radio", "itemId": "demo-1", "name": "Emisora demo", "playUrl": "https://example.com/stream.mp3" }
+
+### Emisoras Spotify
+POST {{api}}/api/spotify-stations
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "url": "https://open.spotify.com/playlist/37i9dQZF1DX0XUsuxWHRQd" }

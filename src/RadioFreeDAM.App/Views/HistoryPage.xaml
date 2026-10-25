@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:models="clr-namespace:RadioFreeDAM.App.Models"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
+             x:Class="RadioFreeDAM.App.Views.HistoryPage"
+             x:DataType="vm:HistoryViewModel"
+             Title="Historial">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Cabecera -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" Padding="20,12,12,14">
+            <Border WidthRequest="56" HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 16"
+                    BackgroundColor="{StaticResource SurfaceHigh}">
+                <c:IconView Glyph="{x:Static c:Icons.History}" IconColor="{StaticResource Primary}" IconSize="28" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                <Label Text="Escuchado recientemente" Style="{StaticResource SectionTitle}" />
+                <Label Text="{Binding Summary}" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="2" Text="Borrar todo" Style="{StaticResource GhostButton}" FontSize="13.5"
+                    Command="{Binding ClearCommand}" VerticalOptions="Center"
+                    IsVisible="{Binding IsEmpty, Converter={StaticResource InverseBool}}" />
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+                <CollectionView ItemsSource="{Binding Entries}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="40,50" Spacing="12" IsVisible="{Binding IsEmpty}">
+                            <c:IconView Glyph="{x:Static c:Icons.History}" IconColor="{StaticResource TextTertiary}" IconSize="44" />
+                            <Label Text="Tu historial está vacío" Style="{StaticResource SectionTitle}" HorizontalOptions="Center" />
+                            <Label Text="Las emisoras que escuches aparecerán aquí con la última vez que las oíste."
+                                   Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:HistoryEntryDto">
+                            <Border Style="{StaticResource ListRow}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=PlayCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="14">
+                                    <Grid WidthRequest="56" HeightRequest="56">
+                                        <Border Style="{StaticResource Artwork}">
+                                            <Image Source="{Binding Image}" Aspect="AspectFill" />
+                                        </Border>
+                                        <Border WidthRequest="20" HeightRequest="20" StrokeThickness="2" Stroke="{StaticResource Background}"
+                                                StrokeShape="Ellipse" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,-4,-4"
+                                                BackgroundColor="{StaticResource Primary}">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding IsSpotify}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource SpotifyGreen}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                        </Border>
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                        <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}" />
+                                        <Label Text="{Binding DetailText}" Style="{StaticResource Caption}" />
+                                    </VerticalStackLayout>
+                                    <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Close}" IconSize="18"
+                                                  IconColor="{StaticResource TextTertiary}"
+                                                  Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HistoryViewModel}}, Path=RemoveCommand}"
+                                                  CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+
+                    <CollectionView.Footer>
+                        <BoxView HeightRequest="20" Color="Transparent" />
+                    </CollectionView.Footer>
+                </CollectionView>
+            </RefreshView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               HeightRequest="36" VerticalOptions="Center" HorizontalOptions="Center" />
+
+            <VerticalStackLayout IsVisible="{Binding HasError}" Padding="32" Spacing="14" VerticalOptions="Center"
+                                 BackgroundColor="{StaticResource Background}">
+                <c:IconView Glyph="{x:Static c:Icons.Error}" IconColor="{StaticResource Danger}" IconSize="40" />
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center" />
+                <Button Text="Reintentar" Style="{StaticResource SecondaryButton}" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>

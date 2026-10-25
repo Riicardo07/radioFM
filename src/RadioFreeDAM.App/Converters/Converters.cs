@@ -12,11 +12,11 @@ public class InverseBoolConverter : IValueConverter
         value is bool b ? !b : false;
 }
 
-/// <summary>Favorita → corazón lleno; no favorita → corazón vacío.</summary>
-public class FavoriteIconConverter : IValueConverter
+/// <summary>Favorita → icono de corazón lleno; no favorita → corazón vacío.</summary>
+public class FavoriteGlyphConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? "♥" : "♡";
+        value is true ? RadioFreeDAM.App.Controls.Icons.Heart : RadioFreeDAM.App.Controls.Icons.HeartOutline;
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
@@ -26,7 +26,27 @@ public class FavoriteIconConverter : IValueConverter
 public class StatusColorConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true ? Color.FromArgb("#3DDC97") : Color.FromArgb("#FF5C7A");
+        value is true ? Color.FromArgb("#2FD89F") : Color.FromArgb("#FF5C70");
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Favorita → color de acento; no favorita → gris.</summary>
+public class FavoriteColorConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true ? Color.FromArgb("#FF4D6D") : Color.FromArgb("#A1A1B3");
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Emisora sonando → texto en color de acento.</summary>
+public class CurrentColorConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true ? Color.FromArgb("#FF4D6D") : Color.FromArgb("#F5F5F7");
 
     public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();

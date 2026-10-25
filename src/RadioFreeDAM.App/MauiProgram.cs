@@ -26,6 +26,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<FavoritesService>();
         builder.Services.AddSingleton<SpotifyService>();
         builder.Services.AddSingleton<SpotifyStationsService>();
+        builder.Services.AddSingleton<HistoryService>();
 
         // Reproductor de audio según la plataforma.
 #if ANDROID
@@ -42,7 +43,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<FavoritesViewModel>();
         builder.Services.AddSingleton<ProfileViewModel>();
         builder.Services.AddSingleton<SpotifyStationsViewModel>();
-        builder.Services.AddTransient<SpotifyPlayerViewModel>();
+        builder.Services.AddTransient<HistoryViewModel>();
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<RegisterViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
@@ -54,7 +55,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<FavoritesPage>();
         builder.Services.AddSingleton<ProfilePage>();
         builder.Services.AddSingleton<SpotifyStationsPage>();
-        builder.Services.AddTransient<SpotifyPlayerPage>();
+        builder.Services.AddTransient<HistoryPage>();
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<RegisterPage>();
         builder.Services.AddTransient<SettingsPage>();

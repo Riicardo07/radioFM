@@ -2,53 +2,82 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
              x:Class="RadioFreeDAM.App.Views.LoginPage"
              x:DataType="vm:LoginViewModel"
              Shell.NavBarIsVisible="False">
 
     <Grid>
+        <BoxView HeightRequest="380" VerticalOptions="Start" Background="{StaticResource HeaderGlow}" InputTransparent="True" />
+
         <ScrollView IsVisible="{Binding IsRestoring, Converter={StaticResource InverseBool}}">
-            <VerticalStackLayout Padding="28,60,28,28" Spacing="16" MaximumWidthRequest="460">
+            <VerticalStackLayout Padding="28,64,28,28" Spacing="0" MaximumWidthRequest="440">
 
-                <Image Source="radio_placeholder.png" WidthRequest="96" HeightRequest="96" HorizontalOptions="Center" />
-                <Label Text="RadioFreeDAM" Style="{StaticResource TitleLabel}" HorizontalOptions="Center" />
-                <Label Text="Tu radio online, tus emisoras favoritas" Style="{StaticResource SubtleLabel}"
-                       HorizontalOptions="Center" Margin="0,0,0,18" />
+                <!-- Marca -->
+                <Image Source="logo.png" WidthRequest="76" HeightRequest="76" HorizontalOptions="Center">
+                    <Image.Shadow>
+                        <Shadow Brush="#FF4D6D" Opacity="0.4" Radius="30" Offset="0,10" />
+                    </Image.Shadow>
+                </Image>
+                <Label Text="RadioFreeDAM" Style="{StaticResource DisplayText}" HorizontalOptions="Center" Margin="0,22,0,6" />
+                <Label Text="Miles de emisoras en directo y tus playlists, en un solo sitio."
+                       Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center" Margin="0,0,0,36" />
 
-                <Border Style="{StaticResource InputBorder}">
-                    <Entry Placeholder="Correo electrónico" Keyboard="Email" Text="{Binding Email}"
-                           IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" />
-                </Border>
-                <Border Style="{StaticResource InputBorder}">
-                    <Entry Placeholder="Contraseña" IsPassword="True" Text="{Binding Password}"
-                           ReturnType="Go" ReturnCommand="{Binding LoginCommand}" />
-                </Border>
+                <!-- Formulario -->
+                <VerticalStackLayout Spacing="12">
+                    <Border Style="{StaticResource InputField}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <c:IconView Glyph="{x:Static c:Icons.Mail}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                            <Entry Grid.Column="1" Placeholder="Correo electrónico" Keyboard="Email" Text="{Binding Email}"
+                                   IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" />
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource InputField}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <c:IconView Glyph="{x:Static c:Icons.Lock}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                            <Entry Grid.Column="1" Placeholder="Contraseña" IsPassword="True" Text="{Binding Password}"
+                                   ReturnType="Go" ReturnCommand="{Binding LoginCommand}" ClearButtonVisibility="Never" />
+                        </Grid>
+                    </Border>
 
-                <HorizontalStackLayout Spacing="4">
-                    <CheckBox IsChecked="{Binding RememberMe}" VerticalOptions="Center" />
-                    <Label Text="Recordar sesión" VerticalOptions="Center" />
-                </HorizontalStackLayout>
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" Margin="0,2,0,0">
+                        <CheckBox IsChecked="{Binding RememberMe}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Mantener la sesión iniciada" Style="{StaticResource BodySecondary}" VerticalOptions="Center" />
+                    </Grid>
 
-                <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorLabel}" />
+                    <Border IsVisible="{Binding HasError}" Padding="14,10" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                            BackgroundColor="{StaticResource DangerSoft}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                            <c:IconView Glyph="{x:Static c:Icons.Error}" IconColor="{StaticResource Danger}" IconSize="18" />
+                            <Label Grid.Column="1" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" VerticalOptions="Center" />
+                        </Grid>
+                    </Border>
 
-                <Grid>
-                    <Button Text="Entrar" Command="{Binding LoginCommand}" IsEnabled="{Binding IsNotBusy}" />
-                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                       Color="White" HeightRequest="26" HorizontalOptions="End" Margin="0,0,16,0" />
+                    <Grid Margin="0,8,0,0">
+                        <Button Text="Iniciar sesión" Command="{Binding LoginCommand}" IsEnabled="{Binding IsNotBusy}" />
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White"
+                                           HeightRequest="22" WidthRequest="22" HorizontalOptions="End" Margin="0,0,18,0" />
+                    </Grid>
+                </VerticalStackLayout>
+
+                <!-- Separador -->
+                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="0,28,0,16">
+                    <BoxView Style="{StaticResource Divider}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="¿Nuevo en RadioFreeDAM?" Style="{StaticResource Caption}" />
+                    <BoxView Grid.Column="2" Style="{StaticResource Divider}" VerticalOptions="Center" />
                 </Grid>
 
-                <Button Text="¿No tienes cuenta? Regístrate" Style="{StaticResource LinkButton}"
-                        Command="{Binding GoToRegisterCommand}" />
-                <Button Text="⚙ Ajustes del servidor" Style="{StaticResource LinkButton}"
-                        TextColor="{StaticResource TextSecondary}"
-                        Command="{Binding GoToSettingsCommand}" />
+                <Button Text="Crear una cuenta" Style="{StaticResource SecondaryButton}" Command="{Binding GoToRegisterCommand}" />
+
+                <Button Text="Configurar servidor" Style="{StaticResource GhostButton}" FontSize="13.5" Margin="0,18,0,0"
+                        Command="{Binding GoToSettingsCommand}" HorizontalOptions="Center" />
             </VerticalStackLayout>
         </ScrollView>
 
         <!-- Comprobando sesión recordada -->
-        <VerticalStackLayout IsVisible="{Binding IsRestoring}" VerticalOptions="Center" Spacing="14">
-            <ActivityIndicator IsRunning="True" HeightRequest="40" />
-            <Label Text="Recuperando tu sesión…" Style="{StaticResource SubtleLabel}" HorizontalOptions="Center" />
+        <VerticalStackLayout IsVisible="{Binding IsRestoring}" VerticalOptions="Center" Spacing="20">
+            <Image Source="logo.png" WidthRequest="72" HeightRequest="72" HorizontalOptions="Center" />
+            <ActivityIndicator IsRunning="True" HeightRequest="28" WidthRequest="28" />
         </VerticalStackLayout>
     </Grid>
 </ContentPage>

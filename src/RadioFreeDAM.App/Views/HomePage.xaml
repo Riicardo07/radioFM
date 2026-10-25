@@ -4,126 +4,212 @@
              xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
              xmlns:models="clr-namespace:RadioFreeDAM.App.Models"
              xmlns:views="clr-namespace:RadioFreeDAM.App.Views"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
              x:Class="RadioFreeDAM.App.Views.HomePage"
              x:DataType="vm:HomeViewModel"
              Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <Grid RowDefinitions="*,Auto">
 
-        <!-- Cabecera -->
-        <VerticalStackLayout Padding="16,18,16,6" Spacing="2">
-            <Label Text="RadioFreeDAM" Style="{StaticResource TitleLabel}" />
-            <Label Text="Elige una emisora y dale al play" Style="{StaticResource SubtleLabel}" />
-        </VerticalStackLayout>
+        <!-- Halo de color en la cabecera -->
+        <BoxView HeightRequest="260" VerticalOptions="Start" Background="{StaticResource HeaderGlow}" InputTransparent="True" />
 
-        <!-- Búsqueda por nombre -->
-        <Border Grid.Row="1" Margin="16,6" Padding="4,0" StrokeThickness="0" StrokeShape="RoundRectangle 14"
-                BackgroundColor="{StaticResource Surface}">
-            <SearchBar Placeholder="Buscar emisora por nombre…" Text="{Binding SearchText}"
-                       SearchCommand="{Binding LoadCommand}" />
-        </Border>
+        <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding Stations}" SelectionMode="None">
 
-        <!-- Géneros (incluye Rap / Hip-Hop) + atajo a Spotify -->
-        <VerticalStackLayout Grid.Row="2" Spacing="8">
-            <CollectionView ItemsSource="{Binding Genres}" SelectionMode="Single"
-                            SelectedItem="{Binding SelectedGenre}" HeightRequest="48">
-                <CollectionView.ItemsLayout>
-                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
-                </CollectionView.ItemsLayout>
+                <!-- ===== Cabecera: saludo, búsqueda, recientes, géneros ===== -->
                 <CollectionView.Header>
-                    <BoxView WidthRequest="8" Color="Transparent" />
+                    <VerticalStackLayout Spacing="0" Padding="0,18,0,4">
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="20,0,16,0">
+                            <VerticalStackLayout Spacing="2" VerticalOptions="Center">
+                                <Label Text="RadioFreeDAM" Style="{StaticResource Overline}" TextColor="{StaticResource Primary}" />
+                                <Label Text="{Binding Greeting}" Style="{StaticResource TitleText}" />
+                            </VerticalStackLayout>
+                            <Border Grid.Column="1" WidthRequest="40" HeightRequest="40" StrokeThickness="0"
+                                    StrokeShape="Ellipse" Background="{StaticResource AccentGradient}" VerticalOptions="Center">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding GoToProfileCommand}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding Initial}" FontAttributes="Bold" FontSize="16"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Búsqueda -->
+                        <Border Style="{StaticResource InputField}" Margin="16,18,16,0">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                                <c:IconView Glyph="{x:Static c:Icons.Search}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                                <Entry Grid.Column="1" Placeholder="Buscar emisoras" Text="{Binding SearchText}"
+                                       ReturnType="Search" ReturnCommand="{Binding LoadCommand}"
+                                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                            </Grid>
+                        </Border>
+
+                        <!-- Escuchado recientemente -->
+                        <VerticalStackLayout IsVisible="{Binding HasRecent}" Spacing="12" Margin="0,24,0,0">
+                            <Grid ColumnDefinitions="*,Auto" Padding="20,0,8,0">
+                                <Label Text="Escuchado recientemente" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                                <Button Grid.Column="1" Text="Ver todo" Style="{StaticResource LinkButton}" FontSize="13.5"
+                                        Command="{Binding GoToHistoryCommand}" />
+                            </Grid>
+                            <CollectionView ItemsSource="{Binding Recent}" SelectionMode="None" HeightRequest="186">
+                                <CollectionView.ItemsLayout>
+                                    <LinearItemsLayout Orientation="Horizontal" ItemSpacing="12" />
+                                </CollectionView.ItemsLayout>
+                                <CollectionView.Header>
+                                    <BoxView WidthRequest="8" Color="Transparent" />
+                                </CollectionView.Header>
+                                <CollectionView.Footer>
+                                    <BoxView WidthRequest="8" Color="Transparent" />
+                                </CollectionView.Footer>
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:HistoryEntryDto">
+                                        <VerticalStackLayout WidthRequest="128" Spacing="6">
+                                            <VerticalStackLayout.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=PlayRecentCommand}"
+                                                    CommandParameter="{Binding .}" />
+                                            </VerticalStackLayout.GestureRecognizers>
+                                            <Grid>
+                                                <Border Style="{StaticResource Artwork}" WidthRequest="128" HeightRequest="128" StrokeShape="RoundRectangle 16">
+                                                    <Image Source="{Binding Image}" Aspect="AspectFill" />
+                                                </Border>
+                                                <Border Style="{StaticResource Pill}" Margin="8" VerticalOptions="Start"
+                                                        BackgroundColor="#CC0D0D12" Padding="8,3">
+                                                    <Label Text="{Binding SourceLabel}" FontSize="10.5" FontAttributes="Bold" />
+                                                </Border>
+                                            </Grid>
+                                            <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}" FontSize="13.5" />
+                                            <Label Text="{Binding LastPlayedText}" Style="{StaticResource Caption}" FontSize="12" />
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+
+                        <!-- Géneros -->
+                        <Label Text="Explorar" Style="{StaticResource SectionTitle}" Margin="20,24,20,12" />
+                        <CollectionView ItemsSource="{Binding Genres}" SelectionMode="Single"
+                                        SelectedItem="{Binding SelectedGenre}" HeightRequest="42">
+                            <CollectionView.ItemsLayout>
+                                <LinearItemsLayout Orientation="Horizontal" ItemSpacing="8" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.Header>
+                                <BoxView WidthRequest="8" Color="Transparent" />
+                            </CollectionView.Header>
+                            <CollectionView.Footer>
+                                <BoxView WidthRequest="8" Color="Transparent" />
+                            </CollectionView.Footer>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:Genre">
+                                    <Border Padding="16,0" HeightRequest="38" StrokeShape="RoundRectangle 19"
+                                            StrokeThickness="1" Stroke="{StaticResource Outline}" BackgroundColor="{StaticResource Surface}">
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroup Name="CommonStates">
+                                                <VisualState Name="Normal" />
+                                                <VisualState Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource TextPrimary}" />
+                                                        <Setter Property="Stroke" Value="{StaticResource TextPrimary}" />
+                                                        <Setter TargetName="ChipLabel" Property="Label.TextColor" Value="{StaticResource Background}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateManager.VisualStateGroups>
+                                        <Label x:Name="ChipLabel" Text="{Binding Name}" VerticalOptions="Center" FontSize="13.5" FontAttributes="Bold" />
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <!-- Atajo a Spotify en Rap / Trap -->
+                        <Border IsVisible="{Binding IsRapGenre}" Margin="16,16,16,0" Padding="14,12"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource SpotifySoft}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding OpenSpotifyRapCommand}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <c:IconView Glyph="{x:Static c:Icons.Headphones}" IconColor="{StaticResource SpotifyGreen}" IconSize="22" />
+                                <VerticalStackLayout Grid.Column="1" Spacing="1">
+                                    <Label Text="Más rap en Spotify" FontAttributes="Bold" FontSize="14" />
+                                    <Label Text="Abre las playlists de rap en español" Style="{StaticResource Caption}" />
+                                </VerticalStackLayout>
+                                <c:IconView Grid.Column="2" Glyph="{x:Static c:Icons.OpenExternal}" IconColor="{StaticResource SpotifyGreen}" IconSize="18" />
+                            </Grid>
+                        </Border>
+
+                        <Label Text="{Binding SectionTitle}" Style="{StaticResource SectionTitle}" Margin="20,26,20,8" />
+
+                        <!-- Error de catálogo o de conexión -->
+                        <Border IsVisible="{Binding HasError}" Style="{StaticResource Card}" Margin="16,4" BackgroundColor="{StaticResource DangerSoft}" Stroke="Transparent">
+                            <VerticalStackLayout Spacing="12">
+                                <HorizontalStackLayout Spacing="10">
+                                    <c:IconView Glyph="{x:Static c:Icons.Error}" IconColor="{StaticResource Danger}" IconSize="22" />
+                                    <Label Text="No se pudieron cargar las emisoras" FontAttributes="Bold" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding ErrorMessage}" Style="{StaticResource BodySecondary}" />
+                                <Button Text="Reintentar" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" HeightRequest="42"
+                                        Command="{Binding LoadCommand}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="36" Margin="0,24" />
+                    </VerticalStackLayout>
                 </CollectionView.Header>
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="40,30" Spacing="10" IsVisible="{Binding IsEmpty}">
+                        <c:IconView Glyph="{x:Static c:Icons.Radio}" IconColor="{StaticResource TextTertiary}" IconSize="40" />
+                        <Label Text="{Binding EmptyText}" Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <!-- ===== Fila de emisora ===== -->
                 <CollectionView.ItemTemplate>
-                    <DataTemplate x:DataType="models:Genre">
-                        <Border x:Name="Chip" Padding="14,0" HeightRequest="40" StrokeShape="RoundRectangle 20"
-                                StrokeThickness="1" Stroke="{StaticResource Outline}" BackgroundColor="{StaticResource Surface}">
-                            <VisualStateManager.VisualStateGroups>
-                                <VisualStateGroup Name="CommonStates">
-                                    <VisualState Name="Normal" />
-                                    <VisualState Name="Selected">
-                                        <VisualState.Setters>
-                                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
-                                            <Setter Property="Stroke" Value="{StaticResource Primary}" />
-                                        </VisualState.Setters>
-                                    </VisualState>
-                                </VisualStateGroup>
-                            </VisualStateManager.VisualStateGroups>
-                            <Label Text="{Binding Label}" VerticalOptions="Center" FontSize="14" />
+                    <DataTemplate x:DataType="models:Station">
+                        <Border Style="{StaticResource ListRow}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource SurfaceHigh}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=PlayCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="14">
+                                <Grid WidthRequest="56" HeightRequest="56">
+                                    <Border Style="{StaticResource Artwork}">
+                                        <Image Source="{Binding Logo}" Aspect="AspectFill" />
+                                    </Border>
+                                    <Border Style="{StaticResource Artwork}" BackgroundColor="#B30D0D12" IsVisible="{Binding IsCurrent}">
+                                        <c:IconView Glyph="{x:Static c:Icons.Equalizer}" IconColor="{StaticResource Primary}" IconSize="24" />
+                                    </Border>
+                                </Grid>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                    <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}"
+                                           TextColor="{Binding IsCurrent, Converter={StaticResource CurrentColor}}" />
+                                    <Label Text="{Binding Subtitle}" Style="{StaticResource Caption}" />
+                                </VerticalStackLayout>
+                                <c:IconButton Grid.Column="2" IconSize="22"
+                                              Glyph="{Binding IsFavorite, Converter={StaticResource FavoriteGlyph}}"
+                                              IconColor="{Binding IsFavorite, Converter={StaticResource FavoriteColor}}"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=ToggleFavoriteCommand}"
+                                              CommandParameter="{Binding .}" />
+                            </Grid>
                         </Border>
                     </DataTemplate>
                 </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="16" Color="Transparent" />
+                </CollectionView.Footer>
             </CollectionView>
+        </RefreshView>
 
-            <Button IsVisible="{Binding IsRapGenre}" Margin="16,0" Style="{StaticResource SpotifyButton}"
-                    Text="🎧 Escuchar más rap en Spotify" Command="{Binding OpenSpotifyRapCommand}" />
-        </VerticalStackLayout>
-
-        <!-- Lista de emisoras / estados -->
-        <Grid Grid.Row="3">
-            <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
-                <CollectionView ItemsSource="{Binding Stations}" SelectionMode="None">
-                    <CollectionView.Footer>
-                        <BoxView HeightRequest="12" Color="Transparent" />
-                    </CollectionView.Footer>
-                    <CollectionView.EmptyView>
-                        <VerticalStackLayout Padding="30,40" Spacing="10" HorizontalOptions="Center"
-                                             IsVisible="{Binding IsEmpty}">
-                            <Label Text="📻" FontSize="44" HorizontalOptions="Center" />
-                            <Label Text="{Binding EmptyText}"
-                                   Style="{StaticResource SubtleLabel}" HorizontalTextAlignment="Center" />
-                        </VerticalStackLayout>
-                    </CollectionView.EmptyView>
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="models:Station">
-                            <Border Style="{StaticResource Card}" Margin="16,5" Padding="10">
-                                <Border.Triggers>
-                                    <DataTrigger TargetType="Border" Binding="{Binding IsCurrent}" Value="True">
-                                        <Setter Property="Stroke" Value="{StaticResource Primary}" />
-                                        <Setter Property="StrokeThickness" Value="2" />
-                                        <Setter Property="BackgroundColor" Value="{StaticResource SurfaceHigh}" />
-                                    </DataTrigger>
-                                </Border.Triggers>
-                                <Border.GestureRecognizers>
-                                    <TapGestureRecognizer
-                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=PlayCommand}"
-                                        CommandParameter="{Binding .}" />
-                                </Border.GestureRecognizers>
-
-                                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
-                                    <Border WidthRequest="56" HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 12"
-                                            BackgroundColor="{StaticResource SurfaceHigh}">
-                                        <Image Source="{Binding Logo}" Aspect="AspectFit" />
-                                    </Border>
-                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
-                                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" />
-                                        <Label Text="{Binding Subtitle}" Style="{StaticResource SubtleLabel}" LineBreakMode="TailTruncation" />
-                                        <Label Text="● Sonando" FontSize="12" TextColor="{StaticResource Primary}" IsVisible="{Binding IsCurrent}" />
-                                    </VerticalStackLayout>
-                                    <Button Grid.Column="2" Style="{StaticResource IconButton}"
-                                            Text="{Binding IsFavorite, Converter={StaticResource FavoriteIcon}}"
-                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:HomeViewModel}}, Path=ToggleFavoriteCommand}"
-                                            CommandParameter="{Binding .}" />
-                                </Grid>
-                            </Border>
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-            </RefreshView>
-
-            <!-- Cargando -->
-            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                               HeightRequest="44" VerticalOptions="Center" HorizontalOptions="Center" />
-
-            <!-- Error de catálogo o de conexión -->
-            <VerticalStackLayout IsVisible="{Binding HasError}" Padding="30" Spacing="14" VerticalOptions="Center"
-                                 BackgroundColor="{StaticResource Background}">
-                <Label Text="⚠" FontSize="40" HorizontalOptions="Center" TextColor="{StaticResource Danger}" />
-                <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
-                <Button Text="Reintentar" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
-            </VerticalStackLayout>
-        </Grid>
-
-        <!-- Mini reproductor -->
-        <views:MiniPlayerView Grid.Row="4" BindingContext="{Binding Player}" />
+        <views:MiniPlayerView Grid.Row="1" BindingContext="{Binding Player}" />
     </Grid>
 </ContentPage>

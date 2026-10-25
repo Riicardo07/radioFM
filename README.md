@@ -125,6 +125,9 @@ Por defecto se usa SQLite (persiste en disco tras reiniciar la API). Para usar u
 | GET | `/api/spotify-stations` | JWT | 200, 401 |
 | POST | `/api/spotify-stations` `{ "url": "…" }` | JWT | 201, 400, 404 (privada/no existe), 409, 502 |
 | DELETE | `/api/spotify-stations/{id}` | JWT | 204, 401, 404 |
+| GET | `/api/history?limit=30` | JWT | 200, 401 |
+| POST | `/api/history` | JWT | 200, 400, 401 |
+| DELETE | `/api/history/{id}` · `/api/history` | JWT | 204, 401, 404 |
 
 Hay ejemplos listos en `src/RadioFreeDAM.Api/RadioFreeDAM.Api.http`.
 
@@ -149,7 +152,10 @@ Reglas de negocio implementadas:
 1. ✅ **Recordar la sesión** al reabrir la app (token cifrado en `SecureStorage` y validado con `/api/auth/me`).
 2. ✅ **Mini reproductor** visible en Inicio y Favoritos.
 3. ✅ **Búsqueda mejorada** con mensaje «sin resultados» y búsqueda mientras escribes.
-4. ✅ **Estadística simple**: número de favoritas en el Perfil.
+4. ✅ **Estadísticas** en el Perfil: favoritas, emisoras Spotify y escuchas totales.
+5. ✅ **Historial de escucha** con la última vez que oíste cada emisora.
+
+**Diseño:** tema oscuro con un único color de acento, iconos vectoriales propios (`Controls/Icons.cs`, sin fuentes externas) y componentes reutilizables (`IconView`, `IconButton`, `MiniPlayerView`).
 
 **Extras:** géneros Rap / Hip-Hop y Trap / Urbano, botón **Spotify** (abre la app de Spotify o su web con la búsqueda), control de volumen y ajustes de servidor.
 
@@ -169,7 +175,17 @@ En la pestaña **Spotify** pegas el link de una playlist o álbum (`https://open
 
 1. La app envía el link a la API (`POST /api/spotify-stations`).
 2. La API extrae tipo e id, consulta el endpoint público **oEmbed** de Spotify (sin claves) para obtener título y portada y lo guarda en la BD (tabla `spotify_stations`, sin duplicados por usuario).
-3. Al tocar la emisora se abre el **reproductor oficial de Spotify** incrustado, que reproduce el contenido de la playlist. Sin sesión suenan fragmentos de 30 s; con **Iniciar sesión** se escuchan las canciones completas. La radio se para para que no suenen dos audios a la vez.
+3. Al tocar la emisora, la app va a la pestaña **Reproductor** y carga allí el **reproductor oficial de Spotify** con el contenido de la playlist. Sin sesión suenan fragmentos de 30 s; con **Iniciar sesión** se escuchan las canciones completas y tienes tus playlists.
+
+### Un solo reproductor
+
+`PlayerViewModel` es el único dueño de la reproducción y controla las dos fuentes: la radio (audio nativo) y Spotify (reproductor incrustado en la pestaña Reproductor). Al empezar una se para la otra, así que **nunca suenan dos a la vez**. El mini reproductor de Inicio, Favoritos y Spotify muestra lo que suene, sea radio o Spotify.
+
+### Historial de escucha
+
+Cada vez que suena una emisora (radio o Spotify) la app lo registra en la API (`POST /api/history`). Hay una fila por emisora y usuario con el **número de escuchas** y la **última vez** que se escuchó. En Inicio aparece «Escuchado recientemente» («Hace 5 min», «Ayer, 21:40»…) y desde el Perfil se abre el historial completo, donde se puede volver a reproducir, quitar una entrada o borrarlo todo.
+
+> La API añade sola las tablas nuevas a una base de datos ya existente (`Data/DbInitializer.cs`), sin perder usuarios ni favoritas.
 
 La app no descarga ni extrae el audio de Spotify (lo prohíben sus condiciones de uso); usa su reproductor oficial.
 
