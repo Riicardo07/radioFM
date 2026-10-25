@@ -43,7 +43,7 @@ public partial class HomeViewModel : BaseViewModel
     public PlayerViewModel Player { get; }
 
     public ObservableCollection<Station> Stations { get; } = new();
-    public ObservableCollection<Genre> Genres { get; } = new();
+    public ObservableCollection<GenreChip> Genres { get; } = new();
     public ObservableCollection<HistoryEntryDto> Recent { get; } = new();
 
     [ObservableProperty] private string searchText = string.Empty;
@@ -108,10 +108,10 @@ public partial class HomeViewModel : BaseViewModel
 
         var genres = await _stations.GetGenresAsync();
         Genres.Clear();
-        foreach (var g in genres) Genres.Add(g);
+        foreach (var g in genres) Genres.Add(new GenreChip(g));
 
         _suppressGenreReload = true;
-        SelectedGenre = Genres.FirstOrDefault();
+        SelectedGenre = Genres.FirstOrDefault()?.Genre;
         _suppressGenreReload = false;
 
         await LoadAsync();
@@ -183,7 +183,14 @@ public partial class HomeViewModel : BaseViewModel
 
     partial void OnSelectedGenreChanged(Genre? value)
     {
+        foreach (var chip in Genres) chip.IsSelected = chip.Genre.Id == value?.Id;
         if (value is not null && !_suppressGenreReload) _ = LoadAsync();
+    }
+
+    [RelayCommand]
+    private void SelectGenre(GenreChip chip)
+    {
+        if (SelectedGenre?.Id != chip.Genre.Id) SelectedGenre = chip.Genre;
     }
 
     [RelayCommand]
