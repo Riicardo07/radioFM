@@ -1,0 +1,186 @@
+# 📻 RadioFreeDAM
+
+Plataforma de radio online multiplataforma — Proyecto 01 · .NET MAUI + ASP.NET Core · Curso 2026–2027.
+
+Permite escuchar emisoras reales, buscarlas por nombre o por género (incluye **Rap / Hip-Hop** y **Trap / Urbano**), registrarse, iniciar sesión y guardar emisoras favoritas que se conservan en una base de datos aunque se cierre la app o se reinicie la API. Desde el reproductor se puede saltar a **Spotify** para seguir escuchando.
+
+---
+
+## 1. Arquitectura
+
+```mermaid
+flowchart LR
+    subgraph Cliente[".NET MAUI · App"]
+        V[Views] --> VM[ViewModels] --> S[Services]
+        S --> AU[IAudioPlayer<br/>Android / Windows]
+    end
+    subgraph Servidor["ASP.NET Core · API"]
+        C[Controllers] --> SV[Services] --> R[Repositories / Data]
+    end
+    S -- HTTP/JSON + JWT --> C
+    SV -- HTTP/JSON --> RB[(Radio Browser)]
+    R -- EF Core --> DB[(Base de datos)]
+    AU -- streaming de audio --> ST((Emisora))
+```
+
+| Parte | Responsabilidad |
+|---|---|
+| **App .NET MAUI** | Interfaz, navegación, reproducción de audio y estado de las pantallas. Habla **solo** con nuestra API mediante `Services/ApiClient`. |
+| **API ASP.NET Core** | Usuarios (registro, login, JWT), favoritas, validaciones, reglas de negocio, acceso a la base de datos y consulta de emisoras a Radio Browser. |
+| **Base de datos** | Usuarios y favoritas. SQLite por defecto (archivo junto a la API) o PostgreSQL remoto (Neon, Supabase…) cambiando una línea. |
+| **Radio Browser** | Catálogo externo. Lo consulta la API, nunca la app. |
+
+Recorridos:
+- **Emisoras:** App → `GET /api/stations` → API → Radio Browser → la API adapta los datos (`StationDto`) → App.
+- **Usuarios y favoritas:** App → `/api/auth/*`, `/api/favorites` → API → base de datos.
+- **Audio:** la app reproduce directamente la `streamUrl` que le entrega la API.
+
+### Organización interna
+
+**App (`src/RadioFreeDAM.App`)**
+- `Views/` — pantallas XAML (Login, Registro, Inicio, Reproductor, Favoritos, Perfil, Ajustes) y el `MiniPlayerView`.
+- `ViewModels/` — estado y lógica de cada pantalla (MVVM con CommunityToolkit.Mvvm). `PlayerViewModel` es único y compartido.
+- `Services/` — `ApiClient` (HTTP), `AuthService`, `SessionService`, `StationService`, `FavoritesService`, `SpotifyService`, `SettingsService`.
+- `Platforms/Android/AndroidAudioPlayer.cs` y `Platforms/Windows/WindowsAudioPlayer.cs` — reproductor nativo de cada plataforma detrás de `IAudioPlayer`.
+
+**API (`src/RadioFreeDAM.Api`)**
+- `Controllers/` — reciben la petición HTTP y devuelven el código de estado. No tienen lógica.
+- `Services/` — reglas de negocio (validaciones, duplicados, JWT, adaptación del catálogo).
+- `Repositories/` + `Data/` — único acceso a la base de datos (EF Core).
+
+---
+
+## 2. Requisitos
+
+- **Visual Studio 2022 17.14+ o Visual Studio 2026** con la carga de trabajo **«Desarrollo de interfaz de usuario de aplicaciones multiplataforma de .NET»** (.NET MAUI).
+- **SDK de .NET 10**.
+- Para Android: emulador (Android Device Manager) o móvil con depuración USB.
+
+> Si usas .NET 9, cambia `net10.0` → `net9.0` en los dos `.csproj` y las versiones `10.0.*` → `9.0.*` de los paquetes.
+
+---
+
+## 3. Puesta en marcha
+
+### 3.1 API
+
+```bash
+cd src/RadioFreeDAM.Api
+dotnet run
+```
+
+Escucha en `http://0.0.0.0:5080` (todas las interfaces de red). Comprueba en el navegador: <http://localhost:5080/api/health>.
+La primera vez crea `radiofreedam.db` con las tablas `users` y `favorites`.
+
+En Visual Studio: clic derecho en la solución → **Configurar proyectos de inicio** → *Varios proyectos de inicio* → API y App en «Iniciar».
+
+### 3.2 App
+
+Abre `RadioFreeDAM.sln`, elige **RadioFreeDAM.App** y el destino (Windows Machine o emulador Android) y ejecuta.
+
+La app usa por defecto:
+| Dónde se ejecuta | Dirección de la API |
+|---|---|
+| Windows | `http://localhost:5080` |
+| Emulador Android | `http://10.0.2.2:5080` |
+| Móvil Android real | `http://<IP de tu PC>:5080` → ponla en **Ajustes del servidor** |
+
+### 3.3 Probar con un móvil real
+
+1. Móvil y PC en la **misma Wi-Fi**.
+2. En el PC: `ipconfig` → apunta la *Dirección IPv4* (p. ej. `192.168.1.40`).
+3. Abre el puerto en el firewall de Windows (PowerShell como administrador):
+   ```powershell
+   New-NetFirewallRule -DisplayName "RadioFreeDAM API" -Direction Inbound -Protocol TCP -LocalPort 5080 -Action Allow
+   ```
+4. En la app: **⚙ Ajustes del servidor** → `http://192.168.1.40:5080` → *Probar conexión* → *Guardar*.
+
+### 3.4 Base de datos remota (opcional)
+
+Por defecto se usa SQLite (persiste en disco tras reiniciar la API). Para usar un PostgreSQL en la nube, crea `src/RadioFreeDAM.Api/appsettings.Local.json` (está en `.gitignore`, no se sube):
+
+```json
+{
+  "Database": { "Provider": "Postgres" },
+  "ConnectionStrings": { "Default": "Host=xxx.neon.tech;Database=radiofreedam;Username=xxx;Password=xxx;SSL Mode=Require" },
+  "Jwt": { "Key": "una-clave-larga-y-secreta-solo-tuya-de-32-o-mas-caracteres" }
+}
+```
+
+---
+
+## 4. Endpoints de la API
+
+| Método | Ruta | Auth | Respuestas |
+|---|---|---|---|
+| GET | `/api/health` | — | 200 |
+| GET | `/api/stations?search=&genre=&country=&limit=` | — | 200, 400, 502 |
+| GET | `/api/stations/genres` | — | 200 |
+| POST | `/api/auth/register` | — | 201, 400, 409 (correo repetido) |
+| POST | `/api/auth/login` | — | 200, 400, 401 |
+| GET | `/api/auth/me` | JWT | 200, 401 |
+| GET | `/api/favorites` | JWT | 200, 401 |
+| POST | `/api/favorites` | JWT | 201, 400, 401, 409 (duplicada) |
+| DELETE | `/api/favorites/{stationId}` | JWT | 204, 401, 404 |
+
+Hay ejemplos listos en `src/RadioFreeDAM.Api/RadioFreeDAM.Api.http`.
+
+Reglas de negocio implementadas:
+- El correo es **único** (validación + índice único en la BD).
+- Contraseña de 6+ caracteres, guardada con **hash** (`PasswordHasher`), nunca en texto plano.
+- Un favorito pertenece a un usuario existente (clave foránea) y **no se puede duplicar** (índice único `UserId + StationId`).
+- El usuario se obtiene del **token**, no de la URL: nadie puede ver favoritas ajenas.
+
+---
+
+## 5. Cumplimiento por fases
+
+| Fase | Qué incluye el proyecto |
+|---|---|
+| 1 · Arranque e interfaz | Shell con pestañas Inicio / Reproductor / Favoritos / Perfil, MVVM, `/api/health` y botón *Probar conexión*. |
+| 2 · Emisoras y reproducción | Catálogo real de Radio Browser a través de la API, búsqueda por nombre, géneros, reproducción en streaming, emisora seleccionada resaltada, estados *Conectando / Cargando / En directo / Detenido* y mensajes de error de catálogo, conexión y audio. |
+| 3 · Usuarios y favoritas | Registro, login con JWT, añadir / consultar / reproducir / quitar favoritas, persistencia en BD, correo único y sin duplicados. |
+| 4 · Consolidación | Estados coherentes entre pantallas, reintentos, *pull to refresh*, mensaje «sin resultados», sesión caducada → vuelta al login. |
+
+**Mejoras incluidas** (el enunciado pide al menos una):
+1. ✅ **Recordar la sesión** al reabrir la app (token cifrado en `SecureStorage` y validado con `/api/auth/me`).
+2. ✅ **Mini reproductor** visible en Inicio y Favoritos.
+3. ✅ **Búsqueda mejorada** con mensaje «sin resultados» y búsqueda mientras escribes.
+4. ✅ **Estadística simple**: número de favoritas en el Perfil.
+
+**Extras:** géneros Rap / Hip-Hop y Trap / Urbano, botón **Spotify** (abre la app de Spotify o su web con la búsqueda), control de volumen y ajustes de servidor.
+
+---
+
+## 6. Rap y Spotify
+
+- En Inicio, el chip **🎤 Rap / Hip-Hop** pide a la API las emisoras con etiquetas `hip hop`, `rap` y `hiphop` de Radio Browser, las une, elimina duplicados y las ordena por popularidad.
+- Con Rap o Trap seleccionado aparece **«🎧 Escuchar más rap en Spotify»**, y en el Reproductor **«Buscar en Spotify»** busca la emisora actual.
+- La conexión con Spotify se hace por **enlaces** (`spotify:search:…` o `open.spotify.com`). Reproducir canciones de Spotify *dentro* de la app exigiría su SDK oficial, una app registrada en Spotify for Developers y cuenta Premium del usuario; queda como posible ampliación.
+
+---
+
+## 7. ¿Y la Play Store?
+
+El proyecto está preparado (identificador `com.riicardo07.radiofreedam`, icono, splash, versión y AAB en Release), pero **tal como pide el enunciado la API corre en tu PC**, así que una app publicada no funcionaría para otras personas. Para publicarla de verdad faltaría:
+
+1. **Desplegar la API** en un servidor con HTTPS (Azure App Service, Railway, Render…) y la BD en PostgreSQL remoto.
+2. Cambiar la URL por defecto en `SettingsService` a la de ese servidor y quitar `usesCleartextTraffic` si ya todo va por HTTPS (las emisoras `http://` necesitarían entonces un `network_security_config`).
+3. Reproducción en segundo plano con pantalla apagada (servicio en primer plano + notificación multimedia).
+4. Firmar el AAB con tu keystore (`dotnet publish -f net10.0-android -c Release` con las propiedades `AndroidSigningKeyStore…`).
+5. Cuenta de Google Play Console, **política de privacidad** (guardas correos), ficha de la tienda, capturas y formulario de seguridad de datos.
+
+---
+
+## 8. Guion sugerido para el vídeo (≥ 5 min)
+
+1. Qué es RadioFreeDAM y el diagrama de arquitectura (app, API, Radio Browser, BD).
+2. Arrancar la API (`/api/health`) y la app.
+3. Registro → login → listado → búsqueda → género Rap → reproducir y parar → añadir, ver, reproducir y quitar favoritas → mejoras (mini reproductor, recordar sesión).
+4. **Persistencia:** cerrar la app, parar y arrancar la API, volver a entrar: las favoritas siguen ahí.
+5. Recorrido por carpetas: Views / ViewModels / Services en la app; Controllers / Services / Repositories / Data en la API.
+6. Principal dificultad y qué mejorarías.
+
+---
+
+Catálogo de emisoras: [Radio Browser](https://www.radio-browser.info/) (datos libres de la comunidad).
