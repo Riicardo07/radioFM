@@ -185,13 +185,24 @@ public partial class PlayerViewModel : ObservableObject
     /// Al terminar, OnSpotifyLoggedIn recarga el reproductor ya con la sesión iniciada.
     /// </summary>
     [RelayCommand]
-    private Task SpotifyLoginAsync() => Shell.Current.GoToAsync("spotifylogin");
+    private async Task SpotifyLoginAsync()
+    {
+        try
+        {
+            await Shell.Current.GoToAsync("spotifylogin");
+        }
+        catch (Exception ex)
+        {
+            Helpers.CrashLog.Write("PlayerViewModel.SpotifyLogin", ex);
+            await Shell.Current.DisplayAlertAsync("Spotify", "No se pudo abrir el inicio de sesión de Spotify.", "Aceptar");
+        }
+    }
 
-    /// <summary>Llamado por SpotifyLoginPage cuando el usuario ha iniciado sesión.</summary>
-    public void OnSpotifyLoggedIn()
+    /// <summary>Llamado por SpotifyLoginPage cuando hay sesión de Spotify (nueva o de antes).</summary>
+    public void OnSpotifyLoggedIn(bool reload)
     {
         SpotifyLoggedIn = true;
-        if (IsSpotify && CurrentSpotify is not null) LoadSpotify(CurrentSpotify.EmbedUrl);
+        if (reload && IsSpotify && CurrentSpotify is not null) LoadSpotify(CurrentSpotify.EmbedUrl);
     }
 
     /// <summary>true cuando el usuario ya ha iniciado sesión en Spotify en esta sesión de la app.</summary>
