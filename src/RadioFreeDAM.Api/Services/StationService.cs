@@ -75,7 +75,7 @@ public class StationService(
                 .Select(g => g.First())
                 .OrderByDescending(s => s.ClickCount)
                 .Take(take)
-                .Select(ToDto)
+                .Select(s => ToDto(s))
                 .ToList();
 
             cache.Set(cacheKey, stations, TimeSpan.FromMinutes(options.Value.CacheMinutes));
@@ -87,13 +87,15 @@ public class StationService(
         }
     }
 
-    private static string StreamOf(RadioBrowserStation s) =>
+    public static string StreamOf(RadioBrowserStation s) =>
         (string.IsNullOrWhiteSpace(s.UrlResolved) ? s.Url : s.UrlResolved)?.Trim() ?? string.Empty;
 
-    private static bool IsHttpUrl(string url) =>
+    public static bool IsHttpUrl(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https");
 
-    private static StationDto ToDto(RadioBrowserStation s) => new(
+    public static StationDto ToDto(RadioBrowserStation s) => ToDto(s, null);
+
+    public static StationDto ToDto(RadioBrowserStation s, double? distanceKm) => new(
         s.StationUuid,
         s.Name.Trim(),
         StreamOf(s),
@@ -102,5 +104,10 @@ public class StationService(
         string.IsNullOrWhiteSpace(s.Country) ? null : s.Country,
         string.IsNullOrWhiteSpace(s.Codec) ? null : s.Codec,
         s.Bitrate,
-        string.IsNullOrWhiteSpace(s.Homepage) ? null : s.Homepage);
+        string.IsNullOrWhiteSpace(s.Homepage) ? null : s.Homepage,
+        s.ClickCount,
+        s.ClickTrend,
+        s.Votes,
+        string.IsNullOrWhiteSpace(s.State) ? null : s.State,
+        distanceKm is null ? null : Math.Round(distanceKm.Value, 1));
 }

@@ -12,4 +12,5 @@ public class User
     public List<Favorite> Favorites { get; set; } = new();
     public List<SpotifyStation> SpotifyStations { get; set; } = new();
     public List<PlayHistoryEntry> History { get; set; } = new();
+    public List<YouTubeStation> YouTubeStations { get; set; } = new();
 }

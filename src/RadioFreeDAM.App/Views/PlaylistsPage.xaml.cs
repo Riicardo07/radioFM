@@ -2,11 +2,11 @@ using RadioFreeDAM.App.ViewModels;
 
 namespace RadioFreeDAM.App.Views;
 
-public partial class SpotifyStationsPage : ContentPage
+public partial class PlaylistsPage : ContentPage
 {
-    private readonly SpotifyStationsViewModel _vm;
+    private readonly PlaylistsViewModel _vm;
 
-    public SpotifyStationsPage(SpotifyStationsViewModel vm)
+    public PlaylistsPage(PlaylistsViewModel vm)
     {
         InitializeComponent();
         BindingContext = _vm = vm;

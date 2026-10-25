@@ -42,6 +42,32 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IHistoryRepository, HistoryRepository>();
 builder.Services.AddScoped<IHistoryService, HistoryService>();
 
+// ---------- YouTube (links + oEmbed público, sin claves) ----------
+builder.Services.AddScoped<IYouTubeStationRepository, YouTubeStationRepository>();
+builder.Services.AddScoped<IYouTubeStationService, YouTubeStationService>();
+builder.Services.AddHttpClient<IYouTubeClient, YouTubeClient>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
+});
+
+// ---------- Ubicación y lo más escuchado cerca ----------
+builder.Services.AddScoped<INearbyService, NearbyService>();
+builder.Services.AddHttpClient<IGeoClient, GeoClient>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(8);
+    // Nominatim (OpenStreetMap) exige un User-Agent que identifique la aplicación.
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0 (proyecto educativo DAM)");
+});
+
+// ---------- Canción sonando (metadatos ICY de las emisoras) ----------
+builder.Services.AddScoped<INowPlayingService, NowPlayingService>();
+builder.Services.AddHttpClient(NowPlayingService.HttpClientName, client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
+});
+
 // ---------- Spotify (links + oEmbed público, sin claves) ----------
 builder.Services.AddScoped<ISpotifyStationRepository, SpotifyStationRepository>();
 builder.Services.AddScoped<ISpotifyStationService, SpotifyStationService>();

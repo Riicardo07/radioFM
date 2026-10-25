@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Playlists: emisoras creadas a partir de links de Spotify y YouTube. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:models="clr-namespace:RadioFreeDAM.App.Models"
+             xmlns:views="clr-namespace:RadioFreeDAM.App.Views"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
+             x:Class="RadioFreeDAM.App.Views.PlaylistsPage"
+             x:DataType="vm:PlaylistsViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <BoxView Grid.RowSpan="2" HeightRequest="240" VerticalOptions="Start" Background="{StaticResource HeaderGlow}" InputTransparent="True" />
+
+        <!-- Cabecera y formulario (fuera de la lista para que los mensajes siempre se vean) -->
+        <VerticalStackLayout Padding="0,22,0,4" Spacing="0">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="20,0">
+                <Border WidthRequest="60" HeightRequest="60" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                        Background="{StaticResource AccentGradient}">
+                    <c:IconView Glyph="{x:Static c:Icons.Library}" IconColor="White" IconSize="28" />
+                </Border>
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                    <Label Text="Tus playlists" Style="{StaticResource TitleText}" />
+                    <Label Text="Convierte listas de Spotify y YouTube en emisoras" Style="{StaticResource BodySecondary}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <Border Style="{StaticResource Card}" Margin="16,18,16,0">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Nueva emisora" Style="{StaticResource Overline}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="{Binding DetectedProvider}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                    </Grid>
+                    <Border Style="{StaticResource InputField}" BackgroundColor="{StaticResource Background}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <c:IconView Glyph="{x:Static c:Icons.Link}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                            <Entry Grid.Column="1" Placeholder="Pega un link de Spotify o YouTube" Text="{Binding LinkText}"
+                                   Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                                   ReturnType="Go" ReturnCommand="{Binding AddCommand}" />
+                            <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Paste}" IconSize="20"
+                                          IconColor="{StaticResource TextSecondary}" Command="{Binding PasteCommand}" />
+                        </Grid>
+                    </Border>
+                    <Grid>
+                        <Button Text="Crear emisora" Command="{Binding AddCommand}" />
+                        <ActivityIndicator IsRunning="{Binding IsAdding}" IsVisible="{Binding IsAdding}" Color="White"
+                                           HeightRequest="22" WidthRequest="22" HorizontalOptions="End" Margin="0,0,18,0" />
+                    </Grid>
+                    <Label Text="{Binding AddMessage}" FontSize="13.5" IsVisible="{Binding HasAddMessage}"
+                           TextColor="{Binding AddOk, Converter={StaticResource StatusColor}}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Text="Inicia sesión en Spotify para escuchar canciones completas."
+                               Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                        <Button Grid.Column="1" Text="Spotify" Style="{StaticResource SecondaryButton}"
+                                HeightRequest="38" FontSize="13" Command="{Binding SpotifyLoginCommand}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Filtros -->
+            <Grid ColumnDefinitions="*,Auto" Padding="20,22,16,8">
+                <Label Text="Mis emisoras" Style="{StaticResource SectionTitle}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding CountText}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+            </Grid>
+            <HorizontalStackLayout Spacing="8" Padding="16,0,16,6">
+                <Border Padding="14,0" HeightRequest="34" StrokeShape="RoundRectangle 17" StrokeThickness="1"
+                        Stroke="{StaticResource Outline}" BackgroundColor="{StaticResource Surface}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsFilterAll}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource TextPrimary}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="all" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Todas" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsFilterAll}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Background}" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+                <Border Padding="14,0" HeightRequest="34" StrokeShape="RoundRectangle 17" StrokeThickness="1"
+                        Stroke="{StaticResource Outline}" BackgroundColor="{StaticResource Surface}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsFilterSpotify}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource SpotifyGreen}" />
+                            <Setter Property="Stroke" Value="{StaticResource SpotifyGreen}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="spotify" />
+                    </Border.GestureRecognizers>
+                    <Label Text="Spotify" FontSize="13" FontAttributes="Bold" VerticalOptions="Center">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding IsFilterSpotify}" Value="True">
+                                <Setter Property="TextColor" Value="#0B0B0B" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+                <Border Padding="14,0" HeightRequest="34" StrokeShape="RoundRectangle 17" StrokeThickness="1"
+                        Stroke="{StaticResource Outline}" BackgroundColor="{StaticResource Surface}">
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding IsFilterYouTube}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource YouTubeRed}" />
+                            <Setter Property="Stroke" Value="{StaticResource YouTubeRed}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding SetFilterCommand}" CommandParameter="youtube" />
+                    </Border.GestureRecognizers>
+                    <Label Text="YouTube" FontSize="13" FontAttributes="Bold" VerticalOptions="Center" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <Border IsVisible="{Binding HasError}" Style="{StaticResource Card}" Margin="16,6" BackgroundColor="{StaticResource DangerSoft}" Stroke="Transparent">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource BodySecondary}" />
+                    <Button Text="Reintentar" Style="{StaticResource SecondaryButton}" HorizontalOptions="Start" HeightRequest="42"
+                            Command="{Binding LoadCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="30" Margin="0,12" />
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <CollectionView ItemsSource="{Binding Items}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Padding="40,24" Spacing="8" IsVisible="{Binding IsEmpty}">
+                        <c:IconView Glyph="{x:Static c:Icons.Library}" IconColor="{StaticResource TextTertiary}" IconSize="36" />
+                        <Label Text="Todavía no hay emisoras aquí." Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center" />
+                        <Label Text="En Spotify o YouTube: Compartir › Copiar enlace, y pégalo arriba."
+                               Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:PlaylistItem">
+                        <Border Style="{StaticResource ListRow}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PlaylistsViewModel}}, Path=PlayCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="56,*,Auto,Auto" ColumnSpacing="12">
+                                <Grid WidthRequest="56" HeightRequest="56">
+                                    <Border Style="{StaticResource Artwork}">
+                                        <Image Source="{Binding Image}" Aspect="AspectFill" />
+                                    </Border>
+                                    <Border WidthRequest="20" HeightRequest="20" StrokeThickness="2" Stroke="{StaticResource Background}"
+                                            StrokeShape="Ellipse" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,-4,-4"
+                                            BackgroundColor="{StaticResource YouTubeRed}">
+                                        <Border.Triggers>
+                                            <DataTrigger TargetType="Border" Binding="{Binding IsSpotify}" Value="True">
+                                                <Setter Property="BackgroundColor" Value="{StaticResource SpotifyGreen}" />
+                                            </DataTrigger>
+                                        </Border.Triggers>
+                                    </Border>
+                                </Grid>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
+                                    <Label Text="{Binding Name}" Style="{StaticResource ItemTitle}" />
+                                    <Label Text="{Binding KindLabel}" Style="{StaticResource Caption}" />
+                                </VerticalStackLayout>
+                                <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Play}" IconSize="20" Diameter="38"
+                                              IconColor="#0D0D12" Fill="{StaticResource WhiteBrush}"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PlaylistsViewModel}}, Path=PlayCommand}"
+                                              CommandParameter="{Binding .}" />
+                                <c:IconButton Grid.Column="3" Glyph="{x:Static c:Icons.Close}" IconSize="18"
+                                              IconColor="{StaticResource TextTertiary}"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PlaylistsViewModel}}, Path=RemoveCommand}"
+                                              CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="16" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <views:MiniPlayerView Grid.Row="2" BindingContext="{Binding Player}" />
+    </Grid>
+</ContentPage>

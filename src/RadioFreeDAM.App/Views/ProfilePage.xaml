@@ -40,7 +40,7 @@
                     <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,14">
                         <VerticalStackLayout Spacing="4">
                             <Label Text="{Binding SpotifyCount}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
-                            <Label Text="Spotify" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                            <Label Text="Playlists" Style="{StaticResource Caption}" HorizontalOptions="Center" />
                         </VerticalStackLayout>
                     </Border>
                     <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12,14">

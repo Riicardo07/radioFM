@@ -125,6 +125,9 @@ Por defecto se usa SQLite (persiste en disco tras reiniciar la API). Para usar u
 | GET | `/api/spotify-stations` | JWT | 200, 401 |
 | POST | `/api/spotify-stations` `{ "url": "…" }` | JWT | 201, 400, 404 (privada/no existe), 409, 502 |
 | DELETE | `/api/spotify-stations/{id}` | JWT | 204, 401, 404 |
+| GET | `/api/stations/nearby?lat=&lon=` | — | 200, 400, 502 (sin lat/lon: ubicación aproximada por IP) |
+| GET | `/api/stations/nowplaying?url=` | — | 200, 400 |
+| GET · POST · DELETE | `/api/youtube-stations` | JWT | igual que las emisoras Spotify |
 | GET | `/api/history?limit=30` | JWT | 200, 401 |
 | POST | `/api/history` | JWT | 200, 400, 401 |
 | DELETE | `/api/history/{id}` · `/api/history` | JWT | 204, 401, 404 |
@@ -188,6 +191,14 @@ Cada vez que suena una emisora (radio o Spotify) la app lo registra en la API (`
 > La API añade sola las tablas nuevas a una base de datos ya existente (`Data/DbInitializer.cs`), sin perder usuarios ni favoritas.
 
 La app no descarga ni extrae el audio de Spotify (lo prohíben sus condiciones de uso); usa su reproductor oficial.
+
+### Novedades de la versión 2
+
+- **Lo más escuchado en tu ciudad.** La app pregunta antes de usar la ubicación (y recuerda la respuesta). Con permiso usa el GPS; si no, la ubicación aproximada por la conexión. La API convierte las coordenadas en ciudad (OpenStreetMap), busca en Radio Browser las emisoras cercanas (≤ 80 km y de la misma región) y las ordena por escuchas de las últimas 24 h y tendencia. Si hay pocas en la zona, completa con lo más escuchado del país.
+- **Canción que suena ahora.** La API lee los metadatos ICY del stream («Artista - Canción») y la app la muestra en el reproductor y en el mini reproductor, con botones para buscarla en Spotify o YouTube.
+- **Playlists de YouTube.** La pestaña Playlists acepta links de Spotify y de YouTube (listas o vídeos); se reproducen en la pestaña Reproductor y nunca a la vez que la radio.
+- **Temporizador de apagado** (15 min a 2 h), **compartir** lo que suena, **continuar escuchando** en Inicio y **controles multimedia de Windows** (título y canción en el panel de volumen y teclas multimedia).
+- **Registro de errores:** si la app se cierra inesperadamente, el motivo queda en `crash.log` junto al ejecutable.
 
 ## 7. ¿Y la Play Store?
 

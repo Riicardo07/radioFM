@@ -17,7 +17,26 @@ public record StationDto(
     string? Country,
     string? Codec,
     int Bitrate,
-    string? Homepage);
+    string? Homepage,
+    int ClickCount = 0,
+    int ClickTrend = 0,
+    int Votes = 0,
+    string? State = null,
+    double? DistanceKm = null);
+
+/// <summary>Lo más escuchado cerca del usuario.</summary>
+public record NearbyResultDto(
+    string Title,
+    string? City,
+    string? Region,
+    string? Country,
+    string? CountryCode,
+    string Source,
+    bool IsLocal,
+    List<StationDto> Stations);
+
+/// <summary>Canción que suena ahora en una emisora (metadatos ICY del stream).</summary>
+public record NowPlayingDto(bool Available, string? Title, string? Artist, string? Song);
 
 public record GenreDto(string Id, string Name, string Emoji);
 
@@ -49,6 +68,19 @@ public record SpotifyStationDto(
     string Name,
     string? ImageUrl,
     string EmbedUrl,
+    string OpenUrl,
+    DateTime CreatedAt);
+
+// ---- YouTube ----
+public record AddYouTubeStationRequest(string? Url);
+
+public record YouTubeStationDto(
+    int Id,
+    string Kind,
+    string YouTubeId,
+    string Name,
+    string? ImageUrl,
+    string PlayUrl,
     string OpenUrl,
     DateTime CreatedAt);
 
