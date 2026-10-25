@@ -23,3 +23,6 @@ publish/
 *.aab
 *.apk
 AppPackages/
+
+# Logs de los scripts
+logs/
