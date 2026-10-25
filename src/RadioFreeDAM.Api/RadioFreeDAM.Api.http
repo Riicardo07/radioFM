@@ -1,0 +1,54 @@
+### Pruebas rápidas de la API (Visual Studio / VS Code REST Client)
+@api = http://localhost:5080
+
+### Estado del servidor
+GET {{api}}/api/health
+
+### Géneros
+GET {{api}}/api/stations/genres
+
+### Top emisoras
+GET {{api}}/api/stations?limit=20
+
+### Emisoras de rap
+GET {{api}}/api/stations?genre=rap&limit=20
+
+### Buscar por nombre
+GET {{api}}/api/stations?search=los40
+
+### Registro
+POST {{api}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "demo@radiofreedam.com", "password": "123456", "displayName": "Demo" }
+
+### Login (copia el token de la respuesta en @token)
+POST {{api}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "demo@radiofreedam.com", "password": "123456" }
+
+###
+@token = PEGA_AQUI_EL_TOKEN
+
+### Mis favoritas
+GET {{api}}/api/favorites
+Authorization: Bearer {{token}}
+
+### Añadir favorita
+POST {{api}}/api/favorites
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "stationId": "demo-1", "name": "Emisora demo", "streamUrl": "https://example.com/stream.mp3" }
+
+### Duplicada → 409
+POST {{api}}/api/favorites
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "stationId": "demo-1", "name": "Emisora demo", "streamUrl": "https://example.com/stream.mp3" }
+
+### Quitar favorita
+DELETE {{api}}/api/favorites/demo-1
+Authorization: Bearer {{token}}

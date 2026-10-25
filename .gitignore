@@ -1,0 +1,25 @@
+# Build
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.swp
+
+# Base de datos local (SQLite)
+*.db
+*.db-shm
+*.db-wal
+
+# Secretos locales
+appsettings.Local.json
+*.keystore
+*.jks
+
+# Publicación
+publish/
+*.aab
+*.apk
+AppPackages/
