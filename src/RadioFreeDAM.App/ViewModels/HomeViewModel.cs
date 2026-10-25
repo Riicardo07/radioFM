@@ -96,7 +96,8 @@ public partial class HomeViewModel : BaseViewModel
     {
         OnPropertyChanged(nameof(Greeting));
         OnPropertyChanged(nameof(Initial));
-        RebuildRecent(); // refresca los "Hace X min"
+        RebuildRecent();          // refresca los "Hace X min" al momento
+        _ = LoadHistoryAsync();   // y trae el historial actualizado de la API
 
         if (_loadedOnce)
         {
@@ -104,8 +105,6 @@ public partial class HomeViewModel : BaseViewModel
             return;
         }
         _loadedOnce = true;
-
-        _ = LoadHistoryAsync();
 
         var genres = await _stations.GetGenresAsync();
         Genres.Clear();

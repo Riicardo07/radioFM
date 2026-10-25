@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+    Inicio de sesión en Spotify a pantalla completa (como en la primera versión, que funcionaba).
+    La sesión queda guardada en el navegador interno de la app, que comparten todos los WebView,
+    así que el reproductor de la pestaña Reproductor pasa a tener canciones completas y tus playlists.
+-->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
+             x:Class="RadioFreeDAM.App.Views.SpotifyLoginPage"
+             Shell.PresentationMode="ModalAnimated"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <!-- Barra superior -->
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,8,10" BackgroundColor="{StaticResource Surface}">
+            <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                    BackgroundColor="{StaticResource SpotifyGreen}" VerticalOptions="Center">
+                <c:IconView Glyph="{x:Static c:Icons.Headphones}" IconColor="#0B0B0B" IconSize="20" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                <Label Text="Iniciar sesión en Spotify" FontAttributes="Bold" FontSize="16" />
+                <Label x:Name="StatusLabel" Text="Cargando…" Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+            <c:IconButton x:Name="CloseButton" Grid.Column="2" Glyph="{x:Static c:Icons.Close}" IconSize="22"
+                          IconColor="{StaticResource TextSecondary}" />
+        </Grid>
+
+        <ProgressBar x:Name="Progress" Grid.Row="1" IsVisible="True" Progress="0.2" HeightRequest="2"
+                     ProgressColor="{StaticResource SpotifyGreen}" BackgroundColor="Transparent" />
+
+        <WebView x:Name="Web" Grid.Row="2" BackgroundColor="#121212" />
+    </Grid>
+</ContentPage>
