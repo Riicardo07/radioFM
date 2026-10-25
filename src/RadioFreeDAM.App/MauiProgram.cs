@@ -56,6 +56,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<ProfilePage>();
         builder.Services.AddSingleton<SpotifyStationsPage>();
         builder.Services.AddTransient<HistoryPage>();
+        builder.Services.AddTransient<SpotifyLoginPage>();
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<RegisterPage>();
         builder.Services.AddTransient<SettingsPage>();

@@ -140,7 +140,13 @@
                     <Label Text="Sin iniciar sesión, Spotify reproduce fragmentos de 30 s. Inicia sesión para escuchar las canciones completas y acceder a tus playlists."
                            Style="{StaticResource Caption}" MaxLines="3" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Button Text="Iniciar sesión" Style="{StaticResource SecondaryButton}" Command="{Binding SpotifyLoginCommand}" />
+                        <Button Text="Iniciar sesión" Style="{StaticResource SecondaryButton}" Command="{Binding SpotifyLoginCommand}">
+                            <Button.Triggers>
+                                <DataTrigger TargetType="Button" Binding="{Binding SpotifyLoggedIn}" Value="True">
+                                    <Setter Property="Text" Value="Cambiar de cuenta" />
+                                </DataTrigger>
+                            </Button.Triggers>
+                        </Button>
                         <Button Grid.Column="1" Text="Abrir en Spotify" Style="{StaticResource SpotifyButton}" Command="{Binding OpenInSpotifyCommand}" />
                     </Grid>
                     <HorizontalStackLayout HorizontalOptions="Center" Spacing="20">

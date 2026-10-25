@@ -22,7 +22,6 @@ public enum PlaybackSource
 /// </summary>
 public partial class PlayerViewModel : ObservableObject
 {
-    private const string SpotifyLoginUrl = "https://accounts.spotify.com/login?continue=";
     private const string BlankPage = "about:blank";
 
     private readonly IAudioPlayer _audio;
@@ -181,13 +180,22 @@ public partial class PlayerViewModel : ObservableObject
         await Shell.Current.GoToAsync("//main/player");
     }
 
-    /// <summary>Inicia sesión en Spotify dentro del reproductor (canciones completas y tus playlists).</summary>
+    /// <summary>
+    /// Abre la pantalla de inicio de sesión de Spotify a pantalla completa.
+    /// Al terminar, OnSpotifyLoggedIn recarga el reproductor ya con la sesión iniciada.
+    /// </summary>
     [RelayCommand]
-    private void SpotifyLogin()
+    private Task SpotifyLoginAsync() => Shell.Current.GoToAsync("spotifylogin");
+
+    /// <summary>Llamado por SpotifyLoginPage cuando el usuario ha iniciado sesión.</summary>
+    public void OnSpotifyLoggedIn()
     {
-        var target = CurrentSpotify?.EmbedUrl ?? "https://open.spotify.com/";
-        LoadSpotify(SpotifyLoginUrl + Uri.EscapeDataString(target));
+        SpotifyLoggedIn = true;
+        if (IsSpotify && CurrentSpotify is not null) LoadSpotify(CurrentSpotify.EmbedUrl);
     }
+
+    /// <summary>true cuando el usuario ya ha iniciado sesión en Spotify en esta sesión de la app.</summary>
+    [ObservableProperty] private bool spotifyLoggedIn;
 
     [RelayCommand]
     private void ReloadSpotify()

@@ -9,13 +9,11 @@
              x:DataType="vm:SpotifyStationsViewModel"
              Shell.NavBarIsVisible="False">
 
-    <Grid RowDefinitions="*,Auto">
-        <BoxView HeightRequest="240" VerticalOptions="Start" Background="{StaticResource SpotifyGlow}" InputTransparent="True" />
+    <Grid RowDefinitions="Auto,*,Auto">
+        <BoxView Grid.RowSpan="2" HeightRequest="240" VerticalOptions="Start" Background="{StaticResource SpotifyGlow}" InputTransparent="True" />
 
-        <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
-            <CollectionView ItemsSource="{Binding Stations}" SelectionMode="None">
-
-                <CollectionView.Header>
+        <!-- Cabecera y formulario fuera del CollectionView para que los mensajes siempre se vean -->
+        
                     <VerticalStackLayout Padding="0,22,0,6" Spacing="0">
                         <!-- Cabecera -->
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16" Padding="20,0">
@@ -51,6 +49,13 @@
                                 <Label Text="{Binding AddMessage}" FontSize="13.5" IsVisible="{Binding HasAddMessage}"
                                        TextColor="{Binding AddOk, Converter={StaticResource StatusColor}}" />
                                 <Label Text="En Spotify: ⋯ › Compartir › Copiar enlace a la playlist" Style="{StaticResource Caption}" />
+                                <BoxView Style="{StaticResource Divider}" Margin="0,4" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <Label Text="Inicia sesión para escuchar canciones completas y tus playlists."
+                                           Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                                    <Button Grid.Column="1" Text="Iniciar sesión" Style="{StaticResource SecondaryButton}"
+                                            HeightRequest="40" FontSize="13.5" Command="{Binding LoginCommand}" />
+                                </Grid>
                             </VerticalStackLayout>
                         </Border>
 
@@ -68,7 +73,12 @@
                         </Border>
                         <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="32" Margin="0,16" />
                     </VerticalStackLayout>
-                </CollectionView.Header>
+                
+
+        <RefreshView Grid.Row="1" IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+            <CollectionView ItemsSource="{Binding Stations}" SelectionMode="None">
+
+                
 
                 <CollectionView.EmptyView>
                     <VerticalStackLayout Padding="40,24" Spacing="8" IsVisible="{Binding IsEmpty}">
@@ -113,6 +123,6 @@
             </CollectionView>
         </RefreshView>
 
-        <views:MiniPlayerView Grid.Row="1" BindingContext="{Binding Player}" />
+        <views:MiniPlayerView Grid.Row="2" BindingContext="{Binding Player}" />
     </Grid>
 </ContentPage>
