@@ -52,5 +52,26 @@ public record SpotifyStationDto(
     string OpenUrl,
     DateTime CreatedAt);
 
+// ---- Historial ----
+public record RecordPlayRequest(
+    string? Kind,
+    string? ItemId,
+    string? Name,
+    string? Subtitle,
+    string? ImageUrl,
+    string? PlayUrl);
+
+public record HistoryEntryDto(
+    int Id,
+    string Kind,
+    string ItemId,
+    string Name,
+    string? Subtitle,
+    string? ImageUrl,
+    string PlayUrl,
+    int PlayCount,
+    DateTime FirstPlayedAt,
+    DateTime LastPlayedAt);
+
 // ---- Errores ----
 public record ErrorResponse(string Message);

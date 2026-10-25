@@ -2,46 +2,98 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
              x:Class="RadioFreeDAM.App.Views.ProfilePage"
              x:DataType="vm:ProfileViewModel"
              Shell.NavBarIsVisible="False">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="24,36,24,24" Spacing="18" MaximumWidthRequest="520">
+    <Grid>
+        <BoxView HeightRequest="300" VerticalOptions="Start" Background="{StaticResource HeaderGlow}" InputTransparent="True" />
 
-            <Border WidthRequest="96" HeightRequest="96" StrokeThickness="0" StrokeShape="Ellipse"
-                    Background="{StaticResource AccentGradient}" HorizontalOptions="Center">
-                <Label Text="{Binding Initial}" FontSize="40" FontAttributes="Bold"
-                       HorizontalOptions="Center" VerticalOptions="Center" />
-            </Border>
+        <ScrollView>
+            <VerticalStackLayout Padding="20,36,20,28" Spacing="20" MaximumWidthRequest="560">
 
-            <VerticalStackLayout Spacing="2">
-                <Label Text="{Binding DisplayName}" FontSize="22" FontAttributes="Bold" HorizontalOptions="Center" />
-                <Label Text="{Binding Email}" Style="{StaticResource SubtleLabel}" HorizontalOptions="Center" />
-            </VerticalStackLayout>
-
-            <Border Style="{StaticResource Card}" Padding="18">
-                <Grid ColumnDefinitions="*,Auto">
-                    <Label Text="♥  Emisoras favoritas" VerticalOptions="Center" />
-                    <Label Grid.Column="1" Text="{Binding FavoritesCount}" FontSize="22" FontAttributes="Bold"
-                           TextColor="{StaticResource Primary}" />
-                </Grid>
-            </Border>
-
-            <Border Style="{StaticResource Card}" Padding="18">
-                <VerticalStackLayout Spacing="4">
-                    <Label Text="Servidor" Style="{StaticResource SubtleLabel}" />
-                    <Label Text="{Binding ServerUrl}" />
+                <!-- Usuario -->
+                <VerticalStackLayout Spacing="12">
+                    <Border WidthRequest="92" HeightRequest="92" StrokeThickness="3" Stroke="{StaticResource Background}"
+                            StrokeShape="Ellipse" Background="{StaticResource AccentGradient}" HorizontalOptions="Center">
+                        <Border.Shadow>
+                            <Shadow Brush="#FF4D6D" Opacity="0.35" Radius="30" Offset="0,10" />
+                        </Border.Shadow>
+                        <Label Text="{Binding Initial}" FontSize="38" FontAttributes="Bold"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding DisplayName}" Style="{StaticResource TitleText}" HorizontalOptions="Center" />
+                        <Label Text="{Binding Email}" Style="{StaticResource BodySecondary}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
-            </Border>
 
-            <Button Text="⚙ Ajustes del servidor" Style="{StaticResource SecondaryButton}"
-                    Command="{Binding GoToSettingsCommand}" />
-            <Button Text="Cerrar sesión" BackgroundColor="{StaticResource Danger}"
-                    Command="{Binding LogoutCommand}" />
+                <!-- Estadísticas -->
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                    <Border Style="{StaticResource Card}" Padding="12,14">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding FavoritesCount}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Favoritas" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource Card}" Padding="12,14">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding SpotifyCount}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Spotify" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12,14">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding TotalPlays}" FontSize="24" FontAttributes="Bold" HorizontalOptions="Center" />
+                            <Label Text="Escuchas" Style="{StaticResource Caption}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
 
-            <Label Text="RadioFreeDAM · Proyecto DAM 2026–2027 · Catálogo: radio-browser.info"
-                   Style="{StaticResource SubtleLabel}" FontSize="11" HorizontalTextAlignment="Center" Margin="0,10,0,0" />
-        </VerticalStackLayout>
-    </ScrollView>
+                <!-- Menú -->
+                <Border Style="{StaticResource Card}" Padding="0">
+                    <VerticalStackLayout>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,14">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToHistoryCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                    BackgroundColor="{StaticResource PrimarySoft}">
+                                <c:IconView Glyph="{x:Static c:Icons.History}" IconColor="{StaticResource Primary}" IconSize="20" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Historial de escucha" FontAttributes="Bold" />
+                                <Label Text="{Binding LastListened}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <c:IconView Grid.Column="2" Glyph="{x:Static c:Icons.ChevronRight}" IconColor="{StaticResource TextTertiary}" IconSize="22" />
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="68,0,0,0" />
+
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,14">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToSettingsCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                    BackgroundColor="{StaticResource SurfaceHighest}">
+                                <c:IconView Glyph="{x:Static c:Icons.Server}" IconColor="{StaticResource TextSecondary}" IconSize="20" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Servidor" FontAttributes="Bold" />
+                                <Label Text="{Binding ServerUrl}" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <c:IconView Grid.Column="2" Glyph="{x:Static c:Icons.ChevronRight}" IconColor="{StaticResource TextTertiary}" IconSize="22" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Button Text="Cerrar sesión" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}" />
+
+                <Label Text="RadioFreeDAM 1.0 · Proyecto DAM 2026–2027&#10;Catálogo de emisoras: radio-browser.info"
+                       Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap"
+                       FontSize="11.5" TextColor="{StaticResource TextTertiary}" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

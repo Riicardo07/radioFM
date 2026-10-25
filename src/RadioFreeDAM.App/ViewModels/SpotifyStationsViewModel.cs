@@ -7,19 +7,28 @@ using RadioFreeDAM.App.Services;
 namespace RadioFreeDAM.App.ViewModels;
 
 /// <summary>Pestaña Spotify: crear emisoras pegando el link de una playlist o álbum.</summary>
-public partial class SpotifyStationsViewModel(SpotifyStationsService service) : BaseViewModel
+public partial class SpotifyStationsViewModel(SpotifyStationsService service, PlayerViewModel player) : BaseViewModel
 {
+    public PlayerViewModel Player { get; } = player;
     public ObservableCollection<SpotifyStationDto> Stations { get; } = new();
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
     private string linkText = string.Empty;
 
-    [ObservableProperty] private bool isAdding;
-    [ObservableProperty] private string? addMessage;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AddCommand))]
+    private bool isAdding;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAddMessage))]
+    private string? addMessage;
+
+    public bool HasAddMessage => !string.IsNullOrEmpty(AddMessage);
     [ObservableProperty] private bool addOk;
     [ObservableProperty] private bool isRefreshing;
     [ObservableProperty] private bool isEmpty;
+
+    public string CountText => Stations.Count == 1 ? "1 emisora" : $"{Stations.Count} emisoras";
 
     [RelayCommand]
     private async Task LoadAsync()
@@ -32,6 +41,7 @@ public partial class SpotifyStationsViewModel(SpotifyStationsService service) : 
             Stations.Clear();
             foreach (var s in list) Stations.Add(s);
             IsEmpty = Stations.Count == 0;
+            OnPropertyChanged(nameof(CountText));
         }
         catch (ApiException ex)
         {
@@ -44,7 +54,7 @@ public partial class SpotifyStationsViewModel(SpotifyStationsService service) : 
         }
     }
 
-    private bool CanAdd() => !string.IsNullOrWhiteSpace(LinkText);
+    private bool CanAdd() => !string.IsNullOrWhiteSpace(LinkText) && !IsAdding;
 
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private async Task AddAsync()
@@ -58,7 +68,8 @@ public partial class SpotifyStationsViewModel(SpotifyStationsService service) : 
             IsEmpty = false;
             LinkText = string.Empty;
             AddOk = true;
-            AddMessage = $"✓ «{created.Name}» añadida como emisora.";
+            AddMessage = $"«{created.Name}» añadida a tus emisoras.";
+            OnPropertyChanged(nameof(CountText));
         }
         catch (ApiException ex)
         {
@@ -82,14 +93,14 @@ public partial class SpotifyStationsViewModel(SpotifyStationsService service) : 
         catch { /* portapapeles no disponible */ }
     }
 
+    /// <summary>Se reproduce en la pestaña Reproductor (y la radio se para).</summary>
     [RelayCommand]
-    private Task PlayAsync(SpotifyStationDto station) =>
-        Shell.Current.GoToAsync("spotifyplayer", new Dictionary<string, object> { ["station"] = station });
+    private Task PlayAsync(SpotifyStationDto station) => Player.PlaySpotifyAsync(station);
 
     [RelayCommand]
     private async Task RemoveAsync(SpotifyStationDto station)
     {
-        if (!await ConfirmAsync("Quitar emisora", $"¿Quitar «{station.Name}»?", "Quitar", "Cancelar")) return;
+        if (!await ConfirmAsync("Quitar emisora", $"¿Quitar «{station.Name}» de tus emisoras?", "Quitar", "Cancelar")) return;
         try
         {
             await service.RemoveAsync(station.Id);
@@ -101,5 +112,6 @@ public partial class SpotifyStationsViewModel(SpotifyStationsService service) : 
         }
         Stations.Remove(station);
         IsEmpty = Stations.Count == 0;
+        OnPropertyChanged(nameof(CountText));
     }
 }

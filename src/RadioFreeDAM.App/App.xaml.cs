@@ -7,7 +7,7 @@ public partial class App : Application
 {
     private readonly AppShell _shell;
 
-    public App(AppShell shell, ApiClient api, SessionService session, FavoritesService favorites, PlayerViewModel player)
+    public App(AppShell shell, ApiClient api, SessionService session, FavoritesService favorites, HistoryService history, PlayerViewModel player)
     {
         InitializeComponent();
         UserAppTheme = AppTheme.Dark;
@@ -19,6 +19,7 @@ public partial class App : Application
             if (!session.IsLoggedIn) return;
             player.Reset();
             favorites.Clear();
+            history.Reset();
             session.End();
             await Shell.Current.GoToAsync("//login");
             await Shell.Current.DisplayAlertAsync("Sesión caducada", "Vuelve a iniciar sesión.", "Aceptar");

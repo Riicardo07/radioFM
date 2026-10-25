@@ -2,40 +2,62 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
              x:Class="RadioFreeDAM.App.Views.RegisterPage"
              x:DataType="vm:RegisterViewModel"
-             Title="Crear cuenta">
+             Title="">
 
     <ScrollView>
-        <VerticalStackLayout Padding="28,24" Spacing="14" MaximumWidthRequest="460">
-            <Label Text="Únete a RadioFreeDAM" Style="{StaticResource TitleLabel}" FontSize="24" />
-            <Label Text="Guarda tus emisoras favoritas y recupéralas en cualquier momento."
-                   Style="{StaticResource SubtleLabel}" Margin="0,0,0,10" />
+        <VerticalStackLayout Padding="28,8,28,28" Spacing="0" MaximumWidthRequest="440">
+            <Label Text="Crea tu cuenta" Style="{StaticResource DisplayText}" FontSize="28" />
+            <Label Text="Guarda favoritas, crea emisoras con tus playlists y retoma lo último que escuchaste."
+                   Style="{StaticResource BodySecondary}" Margin="0,6,0,28" />
 
-            <Border Style="{StaticResource InputBorder}">
-                <Entry Placeholder="Nombre" Text="{Binding DisplayName}" MaxLength="40" ReturnType="Next" />
-            </Border>
-            <Border Style="{StaticResource InputBorder}">
-                <Entry Placeholder="Correo electrónico" Keyboard="Email" Text="{Binding Email}"
-                       IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" />
-            </Border>
-            <Border Style="{StaticResource InputBorder}">
-                <Entry Placeholder="Contraseña (mínimo 6 caracteres)" IsPassword="True" Text="{Binding Password}" ReturnType="Next" />
-            </Border>
-            <Border Style="{StaticResource InputBorder}">
-                <Entry Placeholder="Repite la contraseña" IsPassword="True" Text="{Binding ConfirmPassword}"
-                       ReturnType="Go" ReturnCommand="{Binding RegisterCommand}" />
-            </Border>
+            <VerticalStackLayout Spacing="12">
+                <Border Style="{StaticResource InputField}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <c:IconView Glyph="{x:Static c:Icons.Person}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                        <Entry Grid.Column="1" Placeholder="Nombre" Text="{Binding DisplayName}" MaxLength="40" ReturnType="Next" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource InputField}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <c:IconView Glyph="{x:Static c:Icons.Mail}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                        <Entry Grid.Column="1" Placeholder="Correo electrónico" Keyboard="Email" Text="{Binding Email}"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" ReturnType="Next" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource InputField}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <c:IconView Glyph="{x:Static c:Icons.Lock}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                        <Entry Grid.Column="1" Placeholder="Contraseña (mínimo 6 caracteres)" IsPassword="True"
+                               Text="{Binding Password}" ReturnType="Next" ClearButtonVisibility="Never" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource InputField}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <c:IconView Glyph="{x:Static c:Icons.Check}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                        <Entry Grid.Column="1" Placeholder="Repite la contraseña" IsPassword="True" Text="{Binding ConfirmPassword}"
+                               ReturnType="Go" ReturnCommand="{Binding RegisterCommand}" ClearButtonVisibility="Never" />
+                    </Grid>
+                </Border>
 
-            <Label Text="{Binding ErrorMessage}" IsVisible="{Binding HasError}" Style="{StaticResource ErrorLabel}" />
+                <Border IsVisible="{Binding HasError}" Padding="14,10" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{StaticResource DangerSoft}">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <c:IconView Glyph="{x:Static c:Icons.Error}" IconColor="{StaticResource Danger}" IconSize="18" />
+                        <Label Grid.Column="1" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" VerticalOptions="Center" />
+                    </Grid>
+                </Border>
 
-            <Grid>
-                <Button Text="Crear cuenta" Command="{Binding RegisterCommand}" IsEnabled="{Binding IsNotBusy}" />
-                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
-                                   Color="White" HeightRequest="26" HorizontalOptions="End" Margin="0,0,16,0" />
-            </Grid>
+                <Grid Margin="0,8,0,0">
+                    <Button Text="Crear cuenta" Command="{Binding RegisterCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="White"
+                                       HeightRequest="22" WidthRequest="22" HorizontalOptions="End" Margin="0,0,18,0" />
+                </Grid>
 
-            <Button Text="Ya tengo cuenta" Style="{StaticResource LinkButton}" Command="{Binding BackCommand}" />
+                <Button Text="Ya tengo cuenta" Style="{StaticResource GhostButton}" Command="{Binding BackCommand}" />
+            </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

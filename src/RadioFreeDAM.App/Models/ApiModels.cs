@@ -35,3 +35,24 @@ public record SpotifyStationDto(
 }
 
 public record AddSpotifyStationRequest(string Url);
+
+public record RecordPlayRequest(
+    string Kind, string ItemId, string Name, string? Subtitle, string? ImageUrl, string PlayUrl);
+
+/// <summary>Entrada del historial de escucha tal y como llega de la API.</summary>
+public record HistoryEntryDto(
+    int Id, string Kind, string ItemId, string Name, string? Subtitle, string? ImageUrl,
+    string PlayUrl, int PlayCount, DateTime FirstPlayedAt, DateTime LastPlayedAt)
+{
+    public bool IsSpotify => Kind == "spotify";
+    public string Image => string.IsNullOrWhiteSpace(ImageUrl) ? "radio_placeholder.png" : ImageUrl!;
+    public string SourceLabel => IsSpotify ? "Spotify" : "Radio";
+
+    /// <summary>"Hace 5 min", "Ayer, 21:40"...</summary>
+    public string LastPlayedText => Helpers.TimeText.Relative(LastPlayedAt);
+
+    public string PlayCountText => PlayCount == 1 ? "1 escucha" : $"{PlayCount} escuchas";
+
+    /// <summary>Línea secundaria del historial: "Radio · Hace 5 min · 3 escuchas".</summary>
+    public string DetailText => $"{SourceLabel} · {LastPlayedText} · {PlayCountText}";
+}

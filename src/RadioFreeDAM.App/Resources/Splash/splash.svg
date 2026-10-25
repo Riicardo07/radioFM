@@ -2,8 +2,8 @@
 <svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FF3D7F"/>
-      <stop offset="1" stop-color="#7C4DFF"/>
+      <stop offset="0" stop-color="#FF4D6D"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
     </linearGradient>
   </defs>
   <path d="M40 40 A56 56 0 0 0 40 120" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round"/>

@@ -1,38 +1,49 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<!-- Mini reproductor (mejora elegida): visible en Inicio y Favoritos, comparte estado con la pestaña Reproductor. -->
+<!-- Mini reproductor: visible en Inicio, Favoritos y Spotify. Muestra la radio o la emisora Spotify que suena. -->
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
              x:Class="RadioFreeDAM.App.Views.MiniPlayerView"
              x:DataType="vm:PlayerViewModel"
-             IsVisible="{Binding HasStation}">
+             IsVisible="{Binding HasMedia}">
 
-    <Border Margin="10,0,10,8" Padding="10,8" StrokeThickness="0" StrokeShape="RoundRectangle 18"
-            Background="{StaticResource AccentGradient}">
+    <Border Margin="12,4,12,10" Padding="8,8,6,8" StrokeThickness="1" Stroke="{StaticResource Outline}"
+            StrokeShape="RoundRectangle 18" Background="{StaticResource MiniPlayerBrush}">
+        <Border.Shadow>
+            <Shadow Brush="Black" Opacity="0.45" Radius="18" Offset="0,6" />
+        </Border.Shadow>
         <Border.GestureRecognizers>
             <TapGestureRecognizer Command="{Binding GoToPlayerCommand}" />
         </Border.GestureRecognizers>
 
-        <Grid ColumnDefinitions="48,*,Auto,Auto" ColumnSpacing="10">
-            <Border WidthRequest="48" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 10"
-                    BackgroundColor="{StaticResource SurfaceHigh}">
-                <Image Source="{Binding CurrentStation.Logo}" Aspect="AspectFill" />
+        <Grid ColumnDefinitions="48,*,Auto,Auto" ColumnSpacing="12">
+            <Border Style="{StaticResource Artwork}" WidthRequest="48" HeightRequest="48" StrokeShape="RoundRectangle 10">
+                <Image Source="{Binding NowImage}" Aspect="AspectFill" />
             </Border>
 
-            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
-                <Label Text="{Binding CurrentStation.Name}" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="White" />
-                <Label Text="{Binding StatusText}" FontSize="12" TextColor="#EEFFFFFF" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                <Label Text="{Binding NowTitle}" Style="{StaticResource ItemTitle}" FontSize="14.5" />
+                <HorizontalStackLayout Spacing="6">
+                    <BoxView WidthRequest="6" HeightRequest="6" CornerRadius="3" VerticalOptions="Center"
+                             Color="{StaticResource Success}" IsVisible="{Binding IsLive}" />
+                    <BoxView WidthRequest="6" HeightRequest="6" CornerRadius="3" VerticalOptions="Center"
+                             Color="{StaticResource SpotifyGreen}" IsVisible="{Binding IsSpotify}" />
+                    <Label Text="{Binding MiniStatusText}" Style="{StaticResource Caption}" />
+                </HorizontalStackLayout>
             </VerticalStackLayout>
 
-            <Button Grid.Column="2" Style="{StaticResource IconButton}" TextColor="White"
-                    Text="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteIcon}}"
-                    Command="{Binding ToggleFavoriteCommand}" />
+            <c:IconButton Grid.Column="2" IsVisible="{Binding IsRadio}"
+                          Glyph="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteGlyph}}"
+                          IconColor="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteColor}}"
+                          IconSize="22" Command="{Binding ToggleFavoriteCommand}" />
 
-            <Grid Grid.Column="3" WidthRequest="48" HeightRequest="48">
-                <Button Style="{StaticResource IconButton}" TextColor="White" FontSize="22"
-                        Text="{Binding PlayButtonText}" Command="{Binding TogglePlayCommand}" />
+            <Grid Grid.Column="3" WidthRequest="44" HeightRequest="44">
+                <c:IconButton Glyph="{Binding PlayGlyph}" IconSize="20" Diameter="40" IconColor="#0D0D12"
+                              Fill="{StaticResource WhiteBrush}" Command="{Binding TogglePlayCommand}"
+                              IsVisible="{Binding ShowPlayGlyph}" />
                 <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
-                                   Color="White" WidthRequest="44" HeightRequest="44" InputTransparent="True" />
+                                   WidthRequest="26" HeightRequest="26" Color="White" />
             </Grid>
         </Grid>
     </Border>

@@ -11,7 +11,9 @@
             </ResourceDictionary.MergedDictionaries>
 
             <conv:InverseBoolConverter x:Key="InverseBool" />
-            <conv:FavoriteIconConverter x:Key="FavoriteIcon" />
+            <conv:FavoriteGlyphConverter x:Key="FavoriteGlyph" />
+            <conv:FavoriteColorConverter x:Key="FavoriteColor" />
+            <conv:CurrentColorConverter x:Key="CurrentColor" />
             <conv:StatusColorConverter x:Key="StatusColor" />
         </ResourceDictionary>
     </Application.Resources>

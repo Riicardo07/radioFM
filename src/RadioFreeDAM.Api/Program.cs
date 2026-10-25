@@ -38,6 +38,10 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddMemoryCache();
 
+// ---------- Historial de escucha ----------
+builder.Services.AddScoped<IHistoryRepository, HistoryRepository>();
+builder.Services.AddScoped<IHistoryService, HistoryService>();
+
 // ---------- Spotify (links + oEmbed público, sin claves) ----------
 builder.Services.AddScoped<ISpotifyStationRepository, SpotifyStationRepository>();
 builder.Services.AddScoped<ISpotifyStationService, SpotifyStationService>();
@@ -85,11 +89,11 @@ builder.Services.AddControllers();
 
 var app = builder.Build();
 
-// Crea la base de datos y las tablas si no existen.
+// Crea la base de datos y las tablas que falten (sin borrar datos existentes).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    DbInitializer.Initialize(db, app.Logger);
 }
 
 // Cualquier excepción no controlada → 500 con JSON legible para la app.
