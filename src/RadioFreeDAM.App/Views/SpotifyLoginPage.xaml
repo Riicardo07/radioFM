@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
-    Inicio de sesión en Spotify a pantalla completa (como en la primera versión, que funcionaba).
+    Inicio de sesión en Spotify en una pantalla propia (como en la primera versión).
     La sesión queda guardada en el navegador interno de la app, que comparten todos los WebView,
     así que el reproductor de la pestaña Reproductor pasa a tener canciones completas y tus playlists.
 -->
@@ -8,27 +8,40 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
              x:Class="RadioFreeDAM.App.Views.SpotifyLoginPage"
-             Shell.PresentationMode="ModalAnimated"
-             Shell.NavBarIsVisible="False">
+             Title="Cuenta de Spotify">
 
     <Grid RowDefinitions="Auto,Auto,*">
-        <!-- Barra superior -->
-        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Padding="16,14,8,10" BackgroundColor="{StaticResource Surface}">
-            <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+        <!-- Estado -->
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" Padding="16,10,16,10" BackgroundColor="{StaticResource Surface}">
+            <Border WidthRequest="34" HeightRequest="34" StrokeThickness="0" StrokeShape="RoundRectangle 10"
                     BackgroundColor="{StaticResource SpotifyGreen}" VerticalOptions="Center">
-                <c:IconView Glyph="{x:Static c:Icons.Headphones}" IconColor="#0B0B0B" IconSize="20" />
+                <c:IconView Glyph="{x:Static c:Icons.Headphones}" IconColor="#0B0B0B" IconSize="19" />
             </Border>
             <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
-                <Label Text="Iniciar sesión en Spotify" FontAttributes="Bold" FontSize="16" />
+                <Label Text="Iniciar sesión en Spotify" FontAttributes="Bold" FontSize="15" />
                 <Label x:Name="StatusLabel" Text="Cargando…" Style="{StaticResource Caption}" />
             </VerticalStackLayout>
-            <c:IconButton x:Name="CloseButton" Grid.Column="2" Glyph="{x:Static c:Icons.Close}" IconSize="22"
-                          IconColor="{StaticResource TextSecondary}" />
         </Grid>
 
-        <ProgressBar x:Name="Progress" Grid.Row="1" IsVisible="True" Progress="0.2" HeightRequest="2"
+        <ProgressBar x:Name="Progress" Grid.Row="1" Progress="0.6" HeightRequest="2"
                      ProgressColor="{StaticResource SpotifyGreen}" BackgroundColor="Transparent" />
 
         <WebView x:Name="Web" Grid.Row="2" BackgroundColor="#121212" />
+
+        <!-- Ya había una sesión iniciada -->
+        <Grid x:Name="AlreadyPanel" Grid.Row="2" IsVisible="False" BackgroundColor="{StaticResource Background}">
+            <VerticalStackLayout VerticalOptions="Center" Padding="32" Spacing="16" MaximumWidthRequest="420">
+                <Border WidthRequest="80" HeightRequest="80" StrokeThickness="0" StrokeShape="Ellipse"
+                        BackgroundColor="{StaticResource SpotifySoft}" HorizontalOptions="Center">
+                    <c:IconView Glyph="{x:Static c:Icons.Check}" IconColor="{StaticResource SpotifyGreen}" IconSize="38" />
+                </Border>
+                <Label Text="Ya tienes la sesión de Spotify iniciada" Style="{StaticResource SectionTitle}"
+                       HorizontalTextAlignment="Center" />
+                <Label Text="El reproductor ya puede usar tu cuenta: canciones completas y tus playlists."
+                       Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center" />
+                <Button x:Name="ContinueButton" Text="Volver al reproductor" Style="{StaticResource SpotifyButton}" Margin="0,8,0,0" />
+                <Button x:Name="SwitchButton" Text="Cambiar de cuenta" Style="{StaticResource SecondaryButton}" />
+            </VerticalStackLayout>
+        </Grid>
     </Grid>
 </ContentPage>

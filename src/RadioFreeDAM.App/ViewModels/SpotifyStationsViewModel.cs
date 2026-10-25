@@ -84,7 +84,18 @@ public partial class SpotifyStationsViewModel(SpotifyStationsService service, Pl
 
     /// <summary>Inicia sesión en Spotify (canciones completas y tus playlists en el reproductor).</summary>
     [RelayCommand]
-    private Task LoginAsync() => Shell.Current.GoToAsync("spotifylogin");
+    private async Task LoginAsync()
+    {
+        try
+        {
+            await Shell.Current.GoToAsync("spotifylogin");
+        }
+        catch (Exception ex)
+        {
+            Helpers.CrashLog.Write("SpotifyStationsViewModel.Login", ex);
+            await AlertAsync("Spotify", "No se pudo abrir el inicio de sesión de Spotify.");
+        }
+    }
 
     [RelayCommand]
     private async Task PasteAsync()
