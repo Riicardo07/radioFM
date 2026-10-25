@@ -20,6 +20,8 @@
                       ContentTemplate="{DataTemplate views:PlayerPage}" />
         <ShellContent Route="favorites" Title="Favoritos" Icon="tab_favorites.png"
                       ContentTemplate="{DataTemplate views:FavoritesPage}" />
+        <ShellContent Route="spotify" Title="Spotify" Icon="tab_spotify.png"
+                      ContentTemplate="{DataTemplate views:SpotifyStationsPage}" />
         <ShellContent Route="profile" Title="Perfil" Icon="tab_profile.png"
                       ContentTemplate="{DataTemplate views:ProfilePage}" />
     </TabBar>

@@ -38,6 +38,15 @@ builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddMemoryCache();
 
+// ---------- Spotify (links + oEmbed público, sin claves) ----------
+builder.Services.AddScoped<ISpotifyStationRepository, SpotifyStationRepository>();
+builder.Services.AddScoped<ISpotifyStationService, SpotifyStationService>();
+builder.Services.AddHttpClient<ISpotifyClient, SpotifyClient>(client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
+});
+
 // ---------- Radio Browser (API externa) ----------
 builder.Services.Configure<RadioBrowserOptions>(builder.Configuration.GetSection("RadioBrowser"));
 builder.Services.AddHttpClient<IRadioBrowserClient, RadioBrowserClient>(client =>

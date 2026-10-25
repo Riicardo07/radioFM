@@ -10,4 +10,5 @@ public class User
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<Favorite> Favorites { get; set; } = new();
+    public List<SpotifyStation> SpotifyStations { get; set; } = new();
 }

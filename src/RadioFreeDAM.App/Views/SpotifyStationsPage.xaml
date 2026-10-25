@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:models="clr-namespace:RadioFreeDAM.App.Models"
+             x:Class="RadioFreeDAM.App.Views.SpotifyStationsPage"
+             x:DataType="vm:SpotifyStationsViewModel"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <VerticalStackLayout Padding="16,18,16,6" Spacing="2">
+            <Label Text="Emisoras Spotify" Style="{StaticResource TitleLabel}" />
+            <Label Text="Pega el link de una playlist o un álbum y conviértelo en tu propia emisora."
+                   Style="{StaticResource SubtleLabel}" />
+        </VerticalStackLayout>
+
+        <!-- Añadir por link -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="16,8" Padding="14">
+            <VerticalStackLayout Spacing="10">
+                <Border Style="{StaticResource InputBorder}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Entry Placeholder="https://open.spotify.com/playlist/…" Text="{Binding LinkText}"
+                               Keyboard="Url" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False"
+                               ReturnType="Go" ReturnCommand="{Binding AddCommand}" />
+                        <Button Grid.Column="1" Text="Pegar" Style="{StaticResource LinkButton}" Padding="8,0"
+                                Command="{Binding PasteCommand}" />
+                    </Grid>
+                </Border>
+                <Grid>
+                    <Button Text="＋ Crear emisora" Style="{StaticResource SpotifyButton}" Command="{Binding AddCommand}" />
+                    <ActivityIndicator IsRunning="{Binding IsAdding}" IsVisible="{Binding IsAdding}" Color="Black"
+                                       HeightRequest="26" HorizontalOptions="End" Margin="0,0,16,0" />
+                </Grid>
+                <Label Text="{Binding AddMessage}" FontSize="14"
+                       TextColor="{Binding AddOk, Converter={StaticResource StatusColor}}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding LoadCommand}">
+                <CollectionView ItemsSource="{Binding Stations}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout Padding="30,30" Spacing="10" IsVisible="{Binding IsEmpty}">
+                            <Label Text="🎧" FontSize="44" HorizontalOptions="Center" />
+                            <Label Text="Aún no has creado emisoras de Spotify." Style="{StaticResource SubtleLabel}"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="En Spotify: ⋯ → Compartir → Copiar enlace, y pégalo arriba."
+                                   Style="{StaticResource SubtleLabel}" HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:SpotifyStationDto">
+                            <Border Style="{StaticResource Card}" Margin="16,5" Padding="10">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SpotifyStationsViewModel}}, Path=PlayCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                                    <Border WidthRequest="56" HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                            BackgroundColor="{StaticResource SurfaceHigh}">
+                                        <Image Source="{Binding Image}" Aspect="AspectFill" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding KindLabel}" FontSize="13" TextColor="{StaticResource SpotifyGreen}" />
+                                    </VerticalStackLayout>
+                                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Text="✕" FontSize="20"
+                                            TextColor="{StaticResource TextSecondary}"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SpotifyStationsViewModel}}, Path=RemoveCommand}"
+                                            CommandParameter="{Binding .}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </RefreshView>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                               HeightRequest="44" VerticalOptions="Center" HorizontalOptions="Center" />
+
+            <VerticalStackLayout IsVisible="{Binding HasError}" Padding="30" Spacing="14" VerticalOptions="Center"
+                                 BackgroundColor="{StaticResource Background}">
+                <Label Text="⚠" FontSize="40" HorizontalOptions="Center" TextColor="{StaticResource Danger}" />
+                <Label Text="{Binding ErrorMessage}" HorizontalTextAlignment="Center" />
+                <Button Text="Reintentar" Command="{Binding LoadCommand}" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>
