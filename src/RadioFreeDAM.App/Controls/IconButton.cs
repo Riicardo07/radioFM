@@ -87,8 +87,8 @@ public class IconButton : ContentView
 
         try
         {
-            await _circle.ScaleTo(0.88, 70, Easing.CubicOut);
-            await _circle.ScaleTo(1, 110, Easing.CubicOut);
+            await _circle.ScaleToAsync(0.88, 70, Easing.CubicOut);
+            await _circle.ScaleToAsync(1, 110, Easing.CubicOut);
         }
         catch { /* la vista pudo desaparecer durante la animación */ }
     }

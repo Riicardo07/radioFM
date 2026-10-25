@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
@@ -89,8 +90,17 @@ builder.Services.AddHttpClient<IRadioBrowserClient, RadioBrowserClient>(client =
 var jwtSection = builder.Configuration.GetSection("Jwt");
 builder.Services.Configure<JwtOptions>(jwtSection);
 var jwt = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
-if (jwt.Key.Length < 32)
-    throw new InvalidOperationException("Jwt:Key debe tener al menos 32 caracteres.");
+if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
+{
+    // La clave NUNCA se sube a GitHub. En desarrollo se genera una aleatoria la primera vez y se
+    // guarda en appsettings.Local.json (ignorado por git). En producción debe venir de una variable
+    // de entorno (Jwt__Key) o de un gestor de secretos.
+    if (!builder.Environment.IsDevelopment())
+        throw new InvalidOperationException("Falta Jwt:Key (mínimo 32 caracteres). Defínela con la variable de entorno Jwt__Key.");
+
+    jwt.Key = LocalSecrets.EnsureJwtKey(builder.Environment.ContentRootPath);
+    builder.Configuration["Jwt:Key"] = jwt.Key;
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -111,7 +121,31 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// ---------- Límite de intentos (frena ataques de fuerza bruta contra el login) ----------
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,                 // 10 intentos...
+            Window = TimeSpan.FromMinutes(1), // ...por minuto y por IP
+            QueueLimit = 0
+        }));
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.ContentType = "application/json";
+        await context.HttpContext.Response.WriteAsync(JsonSerializer.Serialize(
+            new ErrorResponse("Demasiados intentos. Espera un minuto y vuelve a probar."),
+            new JsonSerializerOptions(JsonSerializerDefaults.Web)), ct);
+    };
+});
+
 builder.Services.AddControllers();
+
+// Documentación de la API (OpenAPI): http://localhost:5080/openapi/v1.json en desarrollo.
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -136,7 +170,11 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
+
+if (app.Environment.IsDevelopment())
+    app.MapOpenApi();
 
 app.MapGet("/", () => Results.Text("RadioFreeDAM API funcionando. Prueba /api/health"));
 
