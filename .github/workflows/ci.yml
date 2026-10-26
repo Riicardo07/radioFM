@@ -33,4 +33,20 @@ jobs:
           fi
 
       - name: Tests
-        run: dotnet test tests/RadioFreeDAM.Api.Tests/RadioFreeDAM.Api.Tests.csproj -c Release --logger "console;verbosity=normal"
+        run: dotnet test tests/RadioFreeDAM.Api.Tests/RadioFreeDAM.Api.Tests.csproj -c Release --logger "console;verbosity=normal" --logger "trx;LogFileName=results.trx" --results-directory TestResults
+
+      - name: Resumen de tests fallidos
+        if: failure()
+        shell: python
+        run: |
+          import glob, xml.etree.ElementTree as ET
+          ns = {"t": "http://microsoft.com/schemas/VisualStudio/TeamTest/2010"}
+          for f in glob.glob("TestResults/*.trx"):
+              for r in ET.parse(f).getroot().iterfind(".//t:UnitTestResult", ns):
+                  if r.get("outcome") != "Failed":
+                      continue
+                  msg = r.find(".//t:Message", ns)
+                  st = r.find(".//t:StackTrace", ns)
+                  text = ((msg.text if msg is not None else "") + " | " + (st.text[:600] if st is not None and st.text else ""))
+                  text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+                  print(f"::error title={r.get('testName')[:120]}::{text[:1500]}")
