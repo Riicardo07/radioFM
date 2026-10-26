@@ -68,8 +68,7 @@ public class UserRepository(AppDbContext db) : IUserRepository
 
     public async Task<bool> DeleteAsync(int userId, CancellationToken ct = default)
     {
-        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, ct);
-        if (user is null) return false;
+        if (!await db.Users.AnyAsync(u => u.Id == userId, ct)) return false;
 
         // Todo o nada: si algo falla a mitad, no queda una cuenta a medio borrar.
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -82,9 +81,11 @@ public class UserRepository(AppDbContext db) : IUserRepository
         await db.PlayHistory.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
         await db.UserSecurity.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
 
-        db.Users.Remove(user);
-        await db.SaveChangesAsync(ct);
+        await db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync(ct);
         await tx.CommitAsync(ct);
+
+        // Las entidades que hubiera cargadas en memoria ya no existen en la BD.
+        db.ChangeTracker.Clear();
         return true;
     }
 
