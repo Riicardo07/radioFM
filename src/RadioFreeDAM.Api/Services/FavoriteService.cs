@@ -31,7 +31,7 @@ public class FavoriteService(IFavoriteRepository favorites, IUserRepository user
             return Fail(ServiceError.Validation, "Falta el identificador de la emisora.");
         if (name.Length == 0)
             return Fail(ServiceError.Validation, "Falta el nombre de la emisora.");
-        if (!Uri.TryCreate(stream, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https"))
+        if (!InputRules.IsWebUrl(stream))
             return Fail(ServiceError.Validation, "La dirección de streaming no es válida.");
 
         // El favorito debe pertenecer a un usuario existente.
@@ -47,7 +47,7 @@ public class FavoriteService(IFavoriteRepository favorites, IUserRepository user
             StationId = stationId,
             Name = Truncate(name, 200)!,
             StreamUrl = stream,
-            FaviconUrl = Truncate(r.FaviconUrl?.Trim(), 1000),
+            FaviconUrl = InputRules.WebUrlOrNull(r.FaviconUrl),
             Tags = Truncate(r.Tags?.Trim(), 500),
             Country = Truncate(r.Country?.Trim(), 100)
         };

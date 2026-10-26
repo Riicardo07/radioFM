@@ -10,6 +10,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<SpotifyStation> SpotifyStations => Set<SpotifyStation>();
     public DbSet<PlayHistoryEntry> PlayHistory => Set<PlayHistoryEntry>();
     public DbSet<YouTubeStation> YouTubeStations => Set<YouTubeStation>();
+    public DbSet<UserSecurity> UserSecurity => Set<UserSecurity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -94,6 +95,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .OnDelete(DeleteBehavior.Cascade);
 
             e.HasIndex(s => new { s.UserId, s.Kind, s.YouTubeId }).IsUnique();
+        });
+
+        modelBuilder.Entity<UserSecurity>(e =>
+        {
+            e.ToTable("user_security");
+            e.HasKey(s => s.UserId);
+            e.HasOne(s => s.User)
+             .WithOne()
+             .HasForeignKey<UserSecurity>(s => s.UserId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

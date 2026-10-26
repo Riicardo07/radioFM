@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Seguridad de dependencias: NuGet avisa de paquetes con vulnerabilidades conocidas,
+    también de los transitivos (los que traen otros paquetes).
+  -->
+  <PropertyGroup>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+  </PropertyGroup>
+</Project>

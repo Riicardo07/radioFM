@@ -40,5 +40,18 @@ public class AuthService(ApiClient api, SessionService session)
         }
     }
 
-    public void Logout() => session.End();
+    /// <summary>Cambia la contraseña. La API invalida los tokens anteriores y devuelve uno nuevo.</summary>
+    public async Task ChangePasswordAsync(string currentPassword, string newPassword)
+    {
+        var result = await api.PostAsync<AuthResult>("/api/auth/change-password",
+            new ChangePasswordRequest(currentPassword, newPassword));
+        await session.StartAsync(result, session.Remember);
+    }
+
+    /// <summary>Invalida la sesión en todos los dispositivos (incluido este).</summary>
+    public Task LogoutEverywhereAsync() => api.PostAsync<object>("/api/auth/logout-all", new { });
+
+    /// <summary>Borra la cuenta y todos sus datos en el servidor.</summary>
+    public Task DeleteAccountAsync(string password) =>
+        api.PostAsync<object>("/api/auth/delete-account", new DeleteAccountRequest(password));
 }

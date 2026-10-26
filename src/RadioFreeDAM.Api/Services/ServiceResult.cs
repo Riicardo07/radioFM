@@ -7,6 +7,7 @@ public enum ServiceError
     Unauthorized, // 401
     NotFound,     // 404
     Conflict,     // 409
+    TooManyRequests, // 429 (cuenta bloqueada temporalmente)
     External      // 502 (fallo de Radio Browser)
 }
 

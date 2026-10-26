@@ -73,6 +73,23 @@
 
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,14">
                             <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding GoToSecurityCommand}" />
+                            </Grid.GestureRecognizers>
+                            <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                    BackgroundColor="{StaticResource SuccessSoft}">
+                                <c:IconView Glyph="{x:Static c:Icons.Lock}" IconColor="{StaticResource Success}" IconSize="20" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="Cuenta y seguridad" FontAttributes="Bold" />
+                                <Label Text="Contraseña, sesiones y borrar cuenta" Style="{StaticResource Caption}" />
+                            </VerticalStackLayout>
+                            <c:IconView Grid.Column="2" Glyph="{x:Static c:Icons.ChevronRight}" IconColor="{StaticResource TextTertiary}" IconSize="22" />
+                        </Grid>
+
+                        <BoxView Style="{StaticResource Divider}" Margin="68,0,0,0" />
+
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,14">
+                            <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding GoToSettingsCommand}" />
                             </Grid.GestureRecognizers>
                             <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0" StrokeShape="RoundRectangle 11"

@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using RadioFreeDAM.Api.Data;
 using RadioFreeDAM.Api.Data.Entities;
@@ -13,16 +15,26 @@ using RadioFreeDAM.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Permite sobrescribir la configuración (clave JWT, cadena de conexión...) sin subirla a GitHub.
-builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+// Configuración que no se sube a GitHub (clave JWT, cadena de conexión de producción...).
+builder.Configuration.AddJsonFile(LocalSecrets.FileName, optional: true, reloadOnChange: true);
 
-// ---------- Base de datos ----------
-var provider = builder.Configuration["Database:Provider"] ?? "Sqlite";
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Falta ConnectionStrings:Default en appsettings.json");
-
-builder.Services.AddDbContext<AppDbContext>(options =>
+// ---------- Servidor: sin cabecera "Server" y peticiones pequeñas (la API solo recibe JSON corto) ----------
+builder.WebHost.ConfigureKestrel(kestrel =>
 {
+    kestrel.AddServerHeader = false;
+    kestrel.Limits.MaxRequestBodySize = 32 * 1024;          // 32 KB
+    kestrel.Limits.MaxRequestHeadersTotalSize = 32 * 1024;
+    kestrel.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(15);
+});
+
+// ---------- Base de datos (se lee la configuración al crear el contexto) ----------
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    var provider = config["Database:Provider"] ?? "Sqlite";
+    var connectionString = config.GetConnectionString("Default")
+        ?? throw new InvalidOperationException("Falta ConnectionStrings:Default en appsettings.json");
+
     if (provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
         options.UseNpgsql(connectionString);   // BD remota (Neon, Supabase, Railway...)
     else
@@ -37,7 +49,8 @@ builder.Services.AddScoped<IFavoriteService, FavoriteService>();
 builder.Services.AddScoped<IStationService, StationService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
-builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddMemoryCache(o => o.SizeLimit = CacheExtensions.MaxEntries); // la caché no puede crecer sin límite
 
 // ---------- Historial de escucha ----------
 builder.Services.AddScoped<IHistoryRepository, HistoryRepository>();
@@ -49,6 +62,7 @@ builder.Services.AddScoped<IYouTubeStationService, YouTubeStationService>();
 builder.Services.AddHttpClient<IYouTubeClient, YouTubeClient>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
+    client.MaxResponseContentBufferSize = 1024 * 1024;
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
 });
 
@@ -57,56 +71,84 @@ builder.Services.AddScoped<INearbyService, NearbyService>();
 builder.Services.AddHttpClient<IGeoClient, GeoClient>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(8);
+    client.MaxResponseContentBufferSize = 1024 * 1024;
     // Nominatim (OpenStreetMap) exige un User-Agent que identifique la aplicación.
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0 (proyecto educativo DAM)");
 });
 
-// ---------- Canción sonando (metadatos ICY de las emisoras) ----------
+// ---------- Canción sonando (metadatos ICY): conexiones protegidas contra SSRF ----------
 builder.Services.AddScoped<INowPlayingService, NowPlayingService>();
 builder.Services.AddHttpClient(NowPlayingService.HttpClientName, client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
-});
+}).ConfigurePrimaryHttpMessageHandler(SafeHttp.CreateHandler);
 
-// ---------- Spotify (links + oEmbed público, sin claves) ----------
+// ---------- Spotify (links + oEmbed público, sin claves). Los links cortos redirigen: conexiones protegidas. ----------
 builder.Services.AddScoped<ISpotifyStationRepository, SpotifyStationRepository>();
 builder.Services.AddScoped<ISpotifyStationService, SpotifyStationService>();
 builder.Services.AddHttpClient<ISpotifyClient, SpotifyClient>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
+    client.MaxResponseContentBufferSize = 1024 * 1024;
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
-});
+}).ConfigurePrimaryHttpMessageHandler(SafeHttp.CreateHandler);
 
 // ---------- Radio Browser (API externa) ----------
 builder.Services.Configure<RadioBrowserOptions>(builder.Configuration.GetSection("RadioBrowser"));
 builder.Services.AddHttpClient<IRadioBrowserClient, RadioBrowserClient>(client =>
 {
     client.Timeout = TimeSpan.FromSeconds(10);
+    client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
 });
 
 // ---------- Autenticación JWT ----------
-var jwtSection = builder.Configuration.GetSection("Jwt");
-builder.Services.Configure<JwtOptions>(jwtSection);
-var jwt = jwtSection.Get<JwtOptions>() ?? new JwtOptions();
-if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
-{
-    // La clave NUNCA se sube a GitHub. En desarrollo se genera una aleatoria la primera vez y se
-    // guarda en appsettings.Local.json (ignorado por git). En producción debe venir de una variable
-    // de entorno (Jwt__Key) o de un gestor de secretos.
-    if (!builder.Environment.IsDevelopment())
-        throw new InvalidOperationException("Falta Jwt:Key (mínimo 32 caracteres). Defínela con la variable de entorno Jwt__Key.");
+builder.Services.AddOptions<JwtOptions>()
+    .Configure<IConfiguration>((o, config) => config.GetSection("Jwt").Bind(o))
+    .PostConfigure<IHostEnvironment>((o, env) =>
+    {
+        if (!string.IsNullOrWhiteSpace(o.Key) && o.Key.Length >= 32) return;
 
-    jwt.Key = LocalSecrets.EnsureJwtKey(builder.Environment.ContentRootPath);
-    builder.Configuration["Jwt:Key"] = jwt.Key;
-}
+        // La clave NUNCA se sube a GitHub. En desarrollo se genera una aleatoria la primera vez y se
+        // guarda en appsettings.Local.json (ignorado por git). En producción debe venir de una variable
+        // de entorno (Jwt__Key) o de un gestor de secretos.
+        if (!env.IsDevelopment())
+            throw new InvalidOperationException("Falta Jwt:Key (mínimo 32 caracteres). Defínela con la variable de entorno Jwt__Key.");
+        o.Key = LocalSecrets.EnsureJwtKey(env.ContentRootPath);
+    });
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false; // mantenemos "sub", "email", "name" tal cual
+        options.Events = new JwtBearerEvents
+        {
+            // Además de firma y caducidad: el usuario debe existir y el token ser de la versión actual.
+            // Así un token deja de valer al borrar la cuenta, cambiar la contraseña o cerrar sesión en todos lados.
+            OnTokenValidated = async context =>
+            {
+                var sub = context.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+                var ver = context.Principal?.FindFirst(TokenService.VersionClaim)?.Value;
+                if (!int.TryParse(sub, out var userId) || !int.TryParse(ver, out var version))
+                {
+                    context.Fail("Token incompleto.");
+                    return;
+                }
+
+                var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var ct = context.HttpContext.RequestAborted;
+                if (await users.GetByIdAsync(userId, ct) is null || await users.GetTokenVersionAsync(userId, ct) != version)
+                    context.Fail("Token revocado.");
+            }
+        };
+    });
+
+builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+    .Configure<IOptions<JwtOptions>>((options, jwtOptions) =>
+    {
+        var jwt = jwtOptions.Value;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -115,29 +157,43 @@ builder.Services
             ValidAudience = jwt.Audience,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = jwt.GetSigningKey(),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256], // nada de "alg: none" ni cambios de algoritmo
+            RequireSignedTokens = true,
+            RequireExpirationTime = true,
             ValidateLifetime = true,
             ClockSkew = TimeSpan.FromMinutes(1)
         };
     });
 builder.Services.AddAuthorization();
 
-// ---------- Límite de intentos (frena ataques de fuerza bruta contra el login) ----------
+// ---------- Límites de peticiones ----------
+static string ClientIp(HttpContext c) => c.Connection.RemoteIpAddress?.ToString() ?? "desconocida";
+static string UserOrIp(HttpContext c) =>
+    c.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value is { } sub ? "u:" + sub : "ip:" + ClientIp(c);
+static FixedWindowRateLimiterOptions PerMinute(int permits) =>
+    new() { PermitLimit = permits, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 };
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("auth", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "desconocida",
-        _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 10,                 // 10 intentos...
-            Window = TimeSpan.FromMinutes(1), // ...por minuto y por IP
-            QueueLimit = 0
-        }));
+
+    // General: 300 peticiones por minuto y por IP (abusos / denegación de servicio).
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientIp(context), _ => PerMinute(300)));
+
+    // Login, registro y cuenta: 10 por minuto y por IP (fuerza bruta).
+    options.AddPolicy(RateLimits.Auth, context =>
+        RateLimitPartition.GetFixedWindowLimiter(ClientIp(context), _ => PerMinute(10)));
+
+    // Endpoints que llaman a servicios externos: 40 por minuto y por usuario.
+    options.AddPolicy(RateLimits.External, context =>
+        RateLimitPartition.GetFixedWindowLimiter(UserOrIp(context), _ => PerMinute(40)));
+
     options.OnRejected = async (context, ct) =>
     {
         context.HttpContext.Response.ContentType = "application/json";
         await context.HttpContext.Response.WriteAsync(JsonSerializer.Serialize(
-            new ErrorResponse("Demasiados intentos. Espera un minuto y vuelve a probar."),
+            new ErrorResponse("Demasiadas peticiones. Espera un minuto y vuelve a probar."),
             new JsonSerializerOptions(JsonSerializerDefaults.Web)), ct);
     };
 });
@@ -149,6 +205,9 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Comprueba la configuración de seguridad al arrancar (en producción falla si no hay clave JWT).
+_ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
+
 // Crea la base de datos y las tablas que falten (sin borrar datos existentes).
 using (var scope = app.Services.CreateScope())
 {
@@ -156,7 +215,7 @@ using (var scope = app.Services.CreateScope())
     DbInitializer.Initialize(db, app.Logger);
 }
 
-// Cualquier excepción no controlada → 500 con JSON legible para la app.
+// Cualquier excepción no controlada → 500 con mensaje genérico (nunca detalles internos).
 app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
 {
     var feature = context.Features.Get<IExceptionHandlerFeature>();
@@ -168,6 +227,26 @@ app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
         new JsonSerializerOptions(JsonSerializerDefaults.Web)));
 }));
 
+// En producción: solo HTTPS (y el cliente lo recuerda con HSTS).
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
+// Cabeceras de seguridad en todas las respuestas.
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers["X-Content-Type-Options"] = "nosniff";
+    headers["X-Frame-Options"] = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'";
+    headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()";
+    headers["Cache-Control"] = "no-store";
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
@@ -178,5 +257,8 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/", () => Results.Text("RadioFreeDAM API funcionando. Prueba /api/health"));
 
-app.Logger.LogInformation("Base de datos: {Provider}", provider);
+app.Logger.LogInformation("Base de datos: {Provider}", app.Configuration["Database:Provider"] ?? "Sqlite");
 app.Run();
+
+/// <summary>Visible para los tests de integración (WebApplicationFactory).</summary>
+public partial class Program;

@@ -78,7 +78,7 @@ public class StationService(
                 .Select(s => ToDto(s))
                 .ToList();
 
-            cache.Set(cacheKey, stations, TimeSpan.FromMinutes(options.Value.CacheMinutes));
+            cache.SetLimited(cacheKey, stations, TimeSpan.FromMinutes(options.Value.CacheMinutes));
             return ServiceResult<List<StationDto>>.Ok(stations);
         }
         catch (RadioBrowserException ex)

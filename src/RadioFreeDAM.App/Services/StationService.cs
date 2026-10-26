@@ -53,7 +53,7 @@ public class StationService(ApiClient api)
     public Task<NearbyResult> GetNearbyAsync(double? lat, double? lon, CancellationToken ct = default)
     {
         var path = lat is not null && lon is not null
-            ? FormattableString.Invariant($"/api/stations/nearby?lat={lat:0.####}&lon={lon:0.####}")
+            ? FormattableString.Invariant($"/api/stations/nearby?lat={lat:0.##}&lon={lon:0.##}")
             : "/api/stations/nearby";
         return api.GetAsync<NearbyResult>(path, ct);
     }

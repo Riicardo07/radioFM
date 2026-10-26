@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 	<!-- usesCleartextTraffic: muchas emisoras emiten por http:// y la API local también es http -->
-	<application android:allowBackup="true"
+	<application android:allowBackup="false"
 	             android:icon="@mipmap/appicon"
 	             android:roundIcon="@mipmap/appicon_round"
 	             android:supportsRtl="true"

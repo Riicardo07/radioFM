@@ -137,6 +137,7 @@ Qué comprueban:
 - **Catálogo**: quita duplicados y streams no válidos; si Radio Browser falla, responde 502.
 - **Cerca de ti**: las cercanas van primero aunque una lejana tenga más escuchas.
 - **Links** de Spotify y YouTube, y detección de IPs internas.
+- **Seguridad** (`AuthServiceTests`, `SecurityRulesTests`, `SecurityIntegrationTests`): política de contraseñas, bloqueo tras 5 fallos, cambio de contraseña, borrado de cuenta en cascada, y con la API completa arrancada en memoria: endpoints sin token → 401, token manipulado o con `alg: none` → 401, token revocado → 401, un usuario no puede borrar datos de otro, cabeceras de seguridad y límite de intentos (429).
 
 Usan una **base de datos SQLite en memoria** con el esquema real (índices únicos incluidos) y **servicios falsos** (`Fakes.cs`) para no depender de internet.
 
@@ -151,7 +152,22 @@ Usan una **base de datos SQLite en memoria** con el esquema real (índices únic
 Por el token JWT de la cabecera `Authorization`. El middleware lo valida (firma, emisor, caducidad) y `ApiControllerBase.CurrentUserId` lee el claim `sub`.
 
 **¿Y si alguien modifica el token?**
-La firma deja de cuadrar con la clave secreta y la API responde 401. La app detecta el 401, cierra la sesión y vuelve al login (`ApiClient.SessionExpired`).
+La firma deja de cuadrar con la clave secreta y la API responde 401. Tampoco sirve quitar la firma (`alg: none`): solo se acepta HS256. La app detecta el 401, cierra la sesión y vuelve al login (`ApiClient.SessionExpired`).
+
+**¿Y si me roban el token?**
+Desde **Perfil → Cuenta y seguridad** se pulsa «Cerrar sesión en todos los dispositivos» o se cambia la contraseña. Cada token lleva una versión (`ver`) y la API comprueba en cada petición que sea la actual (`OnTokenValidated` en `Program.cs`), así que los antiguos dejan de valer al momento. Para borrar la cuenta además se pide la contraseña.
+
+**¿Cómo frenas la fuerza bruta?**
+Dos capas: 10 intentos por minuto y por IP (rate limiter) y, para ataques lentos desde muchas IPs, bloqueo de la cuenta 15 minutos tras 5 fallos (`LoginThrottle`). Y el login tarda lo mismo exista o no el correo (hash señuelo), para no revelar quién está registrado.
+
+**¿Qué es SSRF y cómo lo evitas?**
+Que alguien use mi API para conectarse a máquinas internas (por ejemplo, `http://169.254.169.254`, los metadatos de la nube). La API lee streams y links que manda el usuario, así que `SafeHttp` resuelve el DNS y **solo conecta a IPs públicas**, comprobándolo en el momento de conectar (así no se cuela con una redirección ni cambiando el DNS a mitad).
+
+**¿Qué es IDOR y cómo lo evitas?**
+Acceder a datos de otro usuario cambiando un id. Nunca uso un id de usuario que venga de la app: todas las consultas filtran por el `sub` del token. Hay un test de integración que intenta borrar la favorita de otro usuario y recibe 404.
+
+**¿Por qué http y no https en la app?**
+Solo se permite `http://` para servidores de la red local (el PC de casa o el emulador). Si el servidor está en internet, la app exige `https://`, y la API en producción redirige a HTTPS y activa HSTS.
 
 **¿Por qué el correo se guarda en minúsculas?**
 Para que `Ana@mail.com` y `ana@mail.com` sean el mismo usuario. Además hay un índice único en la columna.
@@ -192,6 +208,8 @@ Era un fallo de .NET MAUI en Windows: si se cierra una pantalla con WebView mien
 - **Esquema con `DbInitializer`**: en producción usaría migraciones de EF Core.
 - **Spotify/YouTube** dependen de sus webs; si cambian, habría que adaptarlo.
 - Los tests cubren la API; la interfaz se ha probado a mano en Windows.
+- **Android permite `http://`** (`usesCleartextTraffic`) porque muchas radios solo emiten así; los datos de la cuenta solo viajan sin cifrar dentro de la red local.
+- **El límite de intentos vive en memoria**: con varias instancias de la API se pasaría a Redis.
 
 Reconocer las limitaciones y saber cómo se resolverían suma puntos.
 

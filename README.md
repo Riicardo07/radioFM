@@ -210,9 +210,14 @@ La app no descarga ni extrae el audio de Spotify (lo prohíben sus condiciones d
 
 - **Tests automáticos** (`tests/RadioFreeDAM.Api.Tests`, xUnit + SQLite en memoria): registro y login, favoritas, historial, catálogo, «cerca de ti» y reconocimiento de links. `dotnet test` o el script `scripts/compilar-y-ejecutar.bat` (resultado en `logs/06-tests.log`). Se ejecutan en GitHub Actions en cada push.
 - **Sin secretos en el repositorio:** la clave JWT de `appsettings.json` está vacía. En desarrollo la API genera una aleatoria la primera vez y la guarda en `appsettings.Local.json` (ignorado por git). En producción se define con la variable de entorno `Jwt__Key`.
-- **Límite de intentos** en login y registro: 10 por minuto y por IP (HTTP 429).
+- **Cuentas seguras:** contraseñas con hash PBKDF2 y política (8+ caracteres, letras y números, no comunes), bloqueo de 15 min tras 5 fallos, límite de 10 intentos por minuto y por IP, y pantalla **Cuenta y seguridad** (cambiar contraseña, cerrar sesión en todos los dispositivos, borrar cuenta).
+- **Tokens revocables:** cada token lleva una versión; al cambiar la contraseña, cerrar sesión en todos o borrar la cuenta, los anteriores dejan de valer al instante. Solo se acepta HS256 firmado y con caducidad.
+- **Protección SSRF:** las conexiones a streams y links solo pueden ir a IPs públicas (se comprueba al conectar, también tras redirecciones).
+- **Defensa en profundidad:** límites de peticiones globales y por usuario, cuerpo máximo de 32 KB, caché acotada, cabeceras de seguridad, HTTPS + HSTS en producción, errores sin detalles internos y correos enmascarados en los logs.
+- **App:** el navegador interno solo carga Spotify/YouTube, solo se admite `https://` para servidores fuera de la red local, sin copias de seguridad del token en Android y borrado de cookies al cerrar sesión.
+- **Dependencias vigiladas:** versiones fijadas, auditoría NuGet, CI que falla con paquetes vulnerables y Dependabot.
+- Detalle completo en **[SECURITY.md](SECURITY.md)**.
 - **Documentación OpenAPI** en desarrollo: `http://localhost:5080/openapi/v1.json`.
-- **Protección SSRF:** al leer la canción que suena, la API nunca se conecta a direcciones de la red interna.
 - **Registro de errores** de la app en `crash.log`.
 
 ## 7. ¿Y la Play Store?

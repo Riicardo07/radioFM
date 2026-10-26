@@ -187,7 +187,7 @@
                             <Setter Property="HeightRequest" Value="560" />
                         </DataTrigger>
                     </Border.Triggers>
-                    <WebView Source="{Binding EmbedSource}" BackgroundColor="#121212" />
+                    <WebView x:Name="Embed" Source="{Binding EmbedSource}" BackgroundColor="#121212" />
                 </Border>
 
                 <!-- Spotify -->

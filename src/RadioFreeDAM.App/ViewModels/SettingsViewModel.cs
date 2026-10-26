@@ -14,7 +14,8 @@ public partial class SettingsViewModel(SettingsService settings, ApiClient api) 
     public string HelpText =>
         "• Emulador Android: http://10.0.2.2:5080\n" +
         "• Windows: http://localhost:5080\n" +
-        "• Móvil real: http://<IP de tu PC>:5080 (misma Wi-Fi). La IP se ve con «ipconfig».";
+        "• Móvil real: http://<IP de tu PC>:5080 (misma Wi-Fi). La IP se ve con «ipconfig».\n" +
+        "• Servidor en internet: siempre https:// (por seguridad, http solo se admite en la red local).";
 
     [RelayCommand]
     private void Appearing()
@@ -28,7 +29,7 @@ public partial class SettingsViewModel(SettingsService settings, ApiClient api) 
     {
         if (!SettingsService.IsValid(ApiUrl))
         {
-            SetStatus(false, "La dirección no es válida.");
+            SetStatus(false, "Dirección no válida. Usa https://, o http:// solo con servidores de tu red local.");
             return;
         }
 
@@ -44,7 +45,7 @@ public partial class SettingsViewModel(SettingsService settings, ApiClient api) 
     {
         if (!SettingsService.IsValid(ApiUrl))
         {
-            SetStatus(false, "La dirección no es válida.");
+            SetStatus(false, "Dirección no válida. Usa https://, o http:// solo con servidores de tu red local.");
             return;
         }
         settings.ApiBaseUrl = ApiUrl;

@@ -31,6 +31,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<HistoryService>();
         builder.Services.AddSingleton<YouTubeStationsService>();
         builder.Services.AddSingleton<LocationService>();
+        builder.Services.AddSingleton<SignOutService>();
 
         // Reproductor de audio según la plataforma.
 #if ANDROID
@@ -51,6 +52,7 @@ public static class MauiProgram
         builder.Services.AddTransient<LoginViewModel>();
         builder.Services.AddTransient<RegisterViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
+        builder.Services.AddTransient<SecurityViewModel>();
 
         // ---------- Views ----------
         builder.Services.AddSingleton<AppShell>();
@@ -64,6 +66,7 @@ public static class MauiProgram
         builder.Services.AddTransient<LoginPage>();
         builder.Services.AddTransient<RegisterPage>();
         builder.Services.AddTransient<SettingsPage>();
+        builder.Services.AddTransient<SecurityPage>();
 
         return builder.Build();
     }

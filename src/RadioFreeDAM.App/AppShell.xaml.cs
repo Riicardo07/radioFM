@@ -13,5 +13,6 @@ public partial class AppShell : Shell
         Routing.RegisterRoute("settings", typeof(SettingsPage));
         Routing.RegisterRoute("history", typeof(HistoryPage));
         Routing.RegisterRoute("spotifylogin", typeof(SpotifyLoginPage));
+        Routing.RegisterRoute("security", typeof(SecurityPage));
     }
 }

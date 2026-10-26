@@ -28,7 +28,7 @@ public partial class NowPlayingService(IHttpClientFactory httpFactory, IMemoryCa
 
     public async Task<ServiceResult<NowPlayingDto>> GetAsync(string? streamUrl, CancellationToken ct = default)
     {
-        if (!Uri.TryCreate(streamUrl?.Trim(), UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https"))
+        if (!InputRules.IsWebUrl(streamUrl?.Trim()) || !Uri.TryCreate(streamUrl!.Trim(), UriKind.Absolute, out var uri))
             return ServiceResult<NowPlayingDto>.Fail(ServiceError.Validation, "La dirección del stream no es válida.");
 
         var key = "np|" + uri;
@@ -36,7 +36,7 @@ public partial class NowPlayingService(IHttpClientFactory httpFactory, IMemoryCa
             return ServiceResult<NowPlayingDto>.Ok(cached);
 
         var result = await ReadAsync(uri, ct);
-        cache.Set(key, result, TimeSpan.FromSeconds(result.Available ? 20 : 60));
+        cache.SetLimited(key, result, TimeSpan.FromSeconds(result.Available ? 20 : 60));
         return ServiceResult<NowPlayingDto>.Ok(result);
     }
 

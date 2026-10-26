@@ -39,7 +39,7 @@ public class HistoryService(IHistoryRepository history, IUserRepository users) :
             return Fail(ServiceError.Validation, "Falta el identificador de la emisora.");
         if (name.Length == 0)
             return Fail(ServiceError.Validation, "Falta el nombre de la emisora.");
-        if (!Uri.TryCreate(playUrl, UriKind.Absolute, out var uri) || (uri.Scheme != "http" && uri.Scheme != "https"))
+        if (!InputRules.IsWebUrl(playUrl))
             return Fail(ServiceError.Validation, "La dirección de reproducción no es válida.");
         if (kind == "spotify" && !playUrl.StartsWith("https://open.spotify.com/embed/", StringComparison.OrdinalIgnoreCase))
             return Fail(ServiceError.Validation, "La dirección de Spotify no es válida.");
@@ -98,8 +98,8 @@ public class HistoryService(IHistoryRepository history, IUserRepository users) :
     {
         e.Name = Truncate(name, 200)!;
         e.Subtitle = Truncate(r.Subtitle?.Trim(), 200);
-        e.ImageUrl = Truncate(r.ImageUrl?.Trim(), 1000);
-        e.PlayUrl = Truncate(playUrl, 1000)!;
+        e.ImageUrl = InputRules.WebUrlOrNull(r.ImageUrl);
+        e.PlayUrl = playUrl;
         e.LastPlayedAt = now;
         e.PlayCount++;
     }

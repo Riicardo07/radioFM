@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using RadioFreeDAM.Api.Services;
 
 namespace RadioFreeDAM.Api.Controllers;
@@ -27,11 +29,15 @@ public class StationsController(IStationService stations, INearbyService nearby,
     /// GET /api/stations/nearby?lat=40.41&amp;lon=-3.70 → lo más escuchado ahora cerca del usuario.
     /// Sin lat/lon se usa la ubicación aproximada por IP.
     /// </summary>
+    [Authorize]
+    [EnableRateLimiting(RateLimits.External)]
     [HttpGet("nearby")]
     public async Task<IActionResult> Nearby([FromQuery] double? lat, [FromQuery] double? lon, CancellationToken ct) =>
         FromResult(await nearby.GetAsync(lat, lon, HttpContext.Connection.RemoteIpAddress, ct));
 
     /// <summary>GET /api/stations/nowplaying?url=... → canción que suena ahora (si la emisora la envía).</summary>
+    [Authorize]
+    [EnableRateLimiting(RateLimits.External)]
     [HttpGet("nowplaying")]
     public async Task<IActionResult> NowPlaying([FromQuery] string? url, CancellationToken ct) =>
         FromResult(await nowPlaying.GetAsync(url, ct));

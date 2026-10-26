@@ -28,6 +28,7 @@ public partial class SpotifyLoginPage : ContentPage
         InitializeComponent();
         _player = player;
 
+        WebNavigationGuard.Attach(Web); // solo dominios de Spotify y de sus inicios de sesión
         Web.Navigating += OnNavigating;
         Web.Navigated += OnNavigated;
         ContinueButton.Clicked += async (_, _) => await LeaveAsync(loggedIn: true);
@@ -53,6 +54,7 @@ public partial class SpotifyLoginPage : ContentPage
 
     private void OnNavigating(object? sender, WebNavigatingEventArgs e)
     {
+        if (e.Cancel) return; // bloqueada por WebNavigationGuard
         Progress.IsVisible = true;
         StatusLabel.Text = "Cargando…";
     }
@@ -135,6 +137,7 @@ public partial class SpotifyLoginPage : ContentPage
     {
         base.OnDisappearing();
         _leaving = true;
+        WebNavigationGuard.Detach(Web);
         Web.Navigating -= OnNavigating;
         Web.Navigated -= OnNavigated;
     }

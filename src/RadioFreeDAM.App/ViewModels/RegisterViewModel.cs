@@ -43,7 +43,7 @@ public partial class RegisterViewModel(AuthService auth, FavoritesService favori
     {
         if (DisplayName.Trim().Length < 2) return "El nombre debe tener al menos 2 caracteres.";
         if (!Regex.IsMatch(Email.Trim(), @"^[^@\s]+@[^@\s]+\.[^@\s]+$")) return "Introduce un correo electrónico válido.";
-        if (Password.Length < 6) return "La contraseña debe tener al menos 6 caracteres.";
+        if (Helpers.PasswordRules.Validate(Password) is { } passwordError) return passwordError;
         if (Password != ConfirmPassword) return "Las contraseñas no coinciden.";
         return null;
     }

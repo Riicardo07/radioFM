@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
+             xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
+             x:Class="RadioFreeDAM.App.Views.SecurityPage"
+             x:DataType="vm:SecurityViewModel"
+             Title="Cuenta y seguridad">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,8,20,28" Spacing="18" MaximumWidthRequest="560">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Cuenta y seguridad" Style="{StaticResource TitleText}" FontSize="22" />
+                <Label Text="Protege tu cuenta y controla tus datos." Style="{StaticResource BodySecondary}" />
+            </VerticalStackLayout>
+
+            <!-- Mensajes -->
+            <Border IsVisible="{Binding HasError}" Padding="14,10" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                    BackgroundColor="{StaticResource DangerSoft}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <c:IconView Glyph="{x:Static c:Icons.Error}" IconColor="{StaticResource Danger}" IconSize="18" />
+                    <Label Grid.Column="1" Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+            <Border Padding="14,10" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource SuccessSoft}"
+                    IsVisible="{Binding SuccessMessage, Converter={StaticResource IsNotEmpty}}">
+                <Label Text="{Binding SuccessMessage}" TextColor="{StaticResource Success}" FontAttributes="Bold" FontSize="13.5" />
+            </Border>
+
+            <!-- Cambiar contraseña -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <c:IconView Glyph="{x:Static c:Icons.Lock}" IconColor="{StaticResource Primary}" IconSize="20" />
+                        <Label Grid.Column="1" Text="Cambiar contraseña" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="{Binding PasswordHint}" Style="{StaticResource Caption}" LineBreakMode="WordWrap" />
+
+                    <Border Style="{StaticResource InputField}" BackgroundColor="{StaticResource Background}">
+                        <Entry Text="{Binding CurrentPassword}" Placeholder="Contraseña actual" IsPassword="True" MaxLength="128"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    </Border>
+                    <Border Style="{StaticResource InputField}" BackgroundColor="{StaticResource Background}">
+                        <Entry Text="{Binding NewPassword}" Placeholder="Nueva contraseña" IsPassword="True" MaxLength="128"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    </Border>
+                    <Border Style="{StaticResource InputField}" BackgroundColor="{StaticResource Background}">
+                        <Entry Text="{Binding ConfirmPassword}" Placeholder="Repite la nueva contraseña" IsPassword="True" MaxLength="128"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    </Border>
+
+                    <Button Text="Cambiar contraseña" Command="{Binding ChangePasswordCommand}" IsEnabled="{Binding IsNotBusy}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Sesiones -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <c:IconView Glyph="{x:Static c:Icons.Logout}" IconColor="{StaticResource TextSecondary}" IconSize="20" />
+                        <Label Grid.Column="1" Text="Sesiones abiertas" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="¿Has entrado desde un móvil que ya no usas o has perdido el teléfono? Cierra la sesión en todos los dispositivos."
+                           Style="{StaticResource Caption}" LineBreakMode="WordWrap" />
+                    <Button Text="Cerrar sesión en todos los dispositivos" Style="{StaticResource SecondaryButton}"
+                            Command="{Binding LogoutEverywhereCommand}" IsEnabled="{Binding IsNotBusy}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Zona peligrosa -->
+            <Border Style="{StaticResource Card}" Stroke="{StaticResource DangerSoft}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <c:IconView Glyph="{x:Static c:Icons.Delete}" IconColor="{StaticResource Danger}" IconSize="20" />
+                        <Label Grid.Column="1" Text="Borrar cuenta" FontAttributes="Bold" FontSize="16" TextColor="{StaticResource Danger}"
+                               VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="Se eliminan tu cuenta, favoritas, playlists de Spotify y YouTube e historial. No se puede deshacer."
+                           Style="{StaticResource Caption}" LineBreakMode="WordWrap" />
+                    <Border Style="{StaticResource InputField}" BackgroundColor="{StaticResource Background}">
+                        <Entry Text="{Binding DeletePassword}" Placeholder="Tu contraseña" IsPassword="True" MaxLength="128"
+                               IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+                    </Border>
+                    <Button Text="Borrar mi cuenta" Style="{StaticResource DangerButton}"
+                            Command="{Binding DeleteAccountCommand}" IsEnabled="{Binding IsNotBusy}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="28" WidthRequest="28" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
