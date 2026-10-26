@@ -32,6 +32,7 @@ public abstract class ApiControllerBase : ControllerBase
             ServiceError.Unauthorized => StatusCodes.Status401Unauthorized,
             ServiceError.NotFound => StatusCodes.Status404NotFound,
             ServiceError.Conflict => StatusCodes.Status409Conflict,
+            ServiceError.TooManyRequests => StatusCodes.Status429TooManyRequests,
             ServiceError.External => StatusCodes.Status502BadGateway,
             _ => StatusCodes.Status500InternalServerError
         };

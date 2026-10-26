@@ -30,7 +30,7 @@
                 <Border Style="{StaticResource InputField}">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                         <c:IconView Glyph="{x:Static c:Icons.Lock}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
-                        <Entry Grid.Column="1" Placeholder="Contraseña (mínimo 6 caracteres)" IsPassword="True"
+                        <Entry Grid.Column="1" Placeholder="Contraseña (8+ caracteres, letras y números)" MaxLength="128" IsPassword="True"
                                Text="{Binding Password}" ReturnType="Next" ClearButtonVisibility="Never" />
                     </Grid>
                 </Border>

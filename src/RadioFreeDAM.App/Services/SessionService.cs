@@ -16,12 +16,16 @@ public class SessionService
     public UserInfo? User { get; private set; }
     public bool IsLoggedIn => Token is not null && User is not null;
 
+    /// <summary>Si el usuario eligió "Recordar sesión" (para guardar también los tokens renovados).</summary>
+    public bool Remember { get; private set; }
+
     public event EventHandler? SessionChanged;
 
     public async Task StartAsync(AuthResult auth, bool remember)
     {
         Token = auth.Token;
         User = auth.User;
+        Remember = remember;
 
         if (remember)
         {
@@ -56,6 +60,7 @@ public class SessionService
 
             Token = auth.Token;
             User = auth.User;
+            Remember = true;
             return true;
         }
         catch
@@ -75,6 +80,7 @@ public class SessionService
     {
         Token = null;
         User = null;
+        Remember = false;
         SecureStorage.Default.Remove(StorageKey);
         SessionChanged?.Invoke(this, EventArgs.Empty);
     }

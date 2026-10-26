@@ -526,7 +526,8 @@ public partial class PlayerViewModel : ObservableObject
                     ok = await Launcher.Default.OpenAsync(new Uri(CurrentYouTube.OpenUrl));
                     break;
                 default:
-                    if (Uri.TryCreate(CurrentStation?.Homepage, UriKind.Absolute, out var home))
+                    // Solo enlaces web: nunca esquemas como file:, intent: o javascript: que vengan del catálogo.
+                    if (Helpers.WebNavigationGuard.IsWebUrl(CurrentStation?.Homepage, out var home))
                         ok = await Launcher.Default.OpenAsync(home);
                     else
                         ok = await _spotify.OpenSearchAsync(CurrentStation?.Name ?? SpotifyService.RapSearch);

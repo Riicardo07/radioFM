@@ -32,6 +32,11 @@ public class NearbyService(
         if (lat is < -90 or > 90 || lon is < -180 or > 180)
             return Fail(ServiceError.Validation, "Coordenadas no válidas.");
 
+        // Privacidad: con 2 decimales (~1 km) basta para saber la ciudad; nunca usamos ni enviamos
+        // a terceros la posición exacta del usuario.
+        if (lat is not null) lat = Math.Round(lat.Value, 2);
+        if (lon is not null) lon = Math.Round(lon.Value, 2);
+
         var cacheKey = lat is not null && lon is not null
             ? FormattableString.Invariant($"nearby|{Math.Round(lat.Value, 2)}|{Math.Round(lon.Value, 2)}")
             : $"nearby|ip|{clientIp}";
@@ -129,7 +134,7 @@ public class NearbyService(
                 IsLocal: isLocal,
                 Stations: ranked.Select(x => StationService.ToDto(x.Station, x.Km)).ToList());
 
-            cache.Set(cacheKey, result, TimeSpan.FromMinutes(10));
+            cache.SetLimited(cacheKey, result, TimeSpan.FromMinutes(10));
             return ServiceResult<NearbyResultDto>.Ok(result);
         }
         catch (RadioBrowserException ex)

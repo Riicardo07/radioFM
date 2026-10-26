@@ -7,13 +7,12 @@ namespace RadioFreeDAM.App.ViewModels;
 /// <summary>Perfil: datos del usuario, estadísticas, historial, ajustes y cerrar sesión.</summary>
 public partial class ProfileViewModel(
     SessionService session,
-    AuthService auth,
+    SignOutService signOut,
     FavoritesService favorites,
     HistoryService history,
     SpotifyStationsService spotifyStations,
     YouTubeStationsService youTubeStations,
-    SettingsService settings,
-    PlayerViewModel player) : BaseViewModel
+    SettingsService settings) : BaseViewModel
 {
     [ObservableProperty] private string displayName = string.Empty;
     [ObservableProperty] private string email = string.Empty;
@@ -60,14 +59,13 @@ public partial class ProfileViewModel(
     private Task GoToSettingsAsync() => Shell.Current.GoToAsync("settings");
 
     [RelayCommand]
+    private Task GoToSecurityAsync() => Shell.Current.GoToAsync("security");
+
+    [RelayCommand]
     private async Task LogoutAsync()
     {
         if (!await ConfirmAsync("Cerrar sesión", "¿Seguro que quieres salir de tu cuenta?", "Salir", "Cancelar")) return;
 
-        player.Reset();
-        favorites.Clear();
-        history.Reset();
-        auth.Logout();
-        await Shell.Current.GoToAsync("//login");
+        await signOut.SignOutAsync();
     }
 }
