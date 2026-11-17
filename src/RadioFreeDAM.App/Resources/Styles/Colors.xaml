@@ -26,6 +26,7 @@
     <Color x:Key="SuccessSoft">#262FD89F</Color>
     <Color x:Key="Danger">#FF5C70</Color>
     <Color x:Key="DangerSoft">#26FF5C70</Color>
+    <Color x:Key="Warning">#FFB547</Color>
     <Color x:Key="SpotifyGreen">#1ED760</Color>
     <Color x:Key="SpotifySoft">#261ED760</Color>
     <Color x:Key="YouTubeRed">#FF3B30</Color>

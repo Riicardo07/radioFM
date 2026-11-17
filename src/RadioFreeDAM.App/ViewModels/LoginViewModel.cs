@@ -1,10 +1,15 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RadioFreeDAM.App.Services;
+using RadioFreeDAM.App.Services.Offline;
 
 namespace RadioFreeDAM.App.ViewModels;
 
-public partial class LoginViewModel(AuthService auth, FavoritesService favorites) : BaseViewModel
+public partial class LoginViewModel(
+    AuthService auth,
+    FavoritesService favorites,
+    SessionService session,
+    ConnectionMonitor monitor) : BaseViewModel
 {
     private bool _restoreTried;
 
@@ -30,8 +35,14 @@ public partial class LoginViewModel(AuthService auth, FavoritesService favorites
         IsRestoring = true;
         try
         {
+            // Primero se localiza el servidor (en un móvil real lo busca solo en la red local).
+            await monitor.CheckNowAsync();
+
             if (await auth.TryRestoreSessionAsync())
+            {
+                _ = monitor.SyncPendingAsync();
                 await EnterAppAsync(favorites);
+            }
         }
         finally
         {
@@ -54,16 +65,31 @@ public partial class LoginViewModel(AuthService auth, FavoritesService favorites
         {
             await auth.LoginAsync(Email, Password, RememberMe);
             Password = string.Empty;
+            _ = monitor.SyncPendingAsync();
             await EnterAppAsync(favorites);
         }
         catch (ApiException ex)
         {
-            ErrorMessage = ex.Message;
+            ErrorMessage = ex.IsUnavailable
+                ? ex.Message + "\nMientras tanto puedes pulsar «Escuchar sin cuenta»."
+                : ex.Message;
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    /// <summary>
+    /// Modo invitado: escuchar la radio sin cuenta (o con el servidor caído). Las favoritas y el
+    /// historial se guardan solo en este dispositivo.
+    /// </summary>
+    [RelayCommand]
+    private async Task ContinueAsGuestAsync()
+    {
+        ErrorMessage = null;
+        session.StartGuest();
+        await EnterAppAsync(favorites);
     }
 
     [RelayCommand]
@@ -77,6 +103,7 @@ public partial class LoginViewModel(AuthService auth, FavoritesService favorites
     {
         try { await favorites.LoadAsync(); }
         catch (ApiException) { /* se reintentará en la pestaña Favoritos */ }
+        catch (Exception ex) { Helpers.CrashLog.Write("EnterApp.Favorites", ex); }
         await Shell.Current.GoToAsync("//main/home");
     }
 }

@@ -43,6 +43,21 @@
                         </Border>
                     </Grid>
 
+                    <!-- ===== Sin conexión: la app sigue funcionando ===== -->
+                    <Border IsVisible="{Binding HasOfflineNotice}" Margin="16,16,16,0" Padding="14,10" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource SurfaceHigh}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <c:IconView Glyph="{x:Static c:Icons.Error}" IconColor="{StaticResource Warning}" IconSize="18" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{Binding OfflineNotice}" FontSize="12.5" TextColor="{StaticResource TextSecondary}"
+                                   VerticalOptions="Center" LineBreakMode="WordWrap" />
+                            <Grid Grid.Column="2" VerticalOptions="Center">
+                                <Button Text="Reintentar" Style="{StaticResource LinkButton}" FontSize="13" HeightRequest="34"
+                                        Command="{Binding RetryConnectionCommand}" IsVisible="{Binding IsRetrying, Converter={StaticResource InverseBool}}" />
+                                <ActivityIndicator IsRunning="{Binding IsRetrying}" IsVisible="{Binding IsRetrying}" WidthRequest="20" HeightRequest="20" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
                     <!-- ===== Búsqueda ===== -->
                     <Border Style="{StaticResource InputField}" Margin="16,18,16,0">
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">

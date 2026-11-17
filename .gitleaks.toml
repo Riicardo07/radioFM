@@ -1,8 +1,16 @@
 # Configuración del escáner de secretos (CI). Se usan las reglas por defecto de gitleaks.
-# Los tests contienen claves JWT de prueba que no son secretos reales.
+# Excepciones revisadas a mano (no son secretos reales):
+# - tests/: claves JWT de prueba.
+# - Textos de ejemplo de la documentación y de versiones antiguas de appsettings ("CAMBIA-ESTA-CLAVE...").
+# - Nombres de eventos como "password_changed".
 [extend]
 useDefault = true
 
 [allowlist]
-description = "Claves de prueba de los tests"
+description = "Claves de prueba y textos de ejemplo"
 paths = ['''tests/''']
+regexes = [
+  '''CAMBIA-ESTA-CLAVE''',
+  '''una-clave-larga-y-secreta''',
+  '''^password_changed$''',
+]

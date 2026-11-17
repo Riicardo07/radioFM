@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RadioFreeDAM.App.Models;
 using RadioFreeDAM.App.Services;
+using RadioFreeDAM.App.Services.Offline;
 
 namespace RadioFreeDAM.App.ViewModels;
 
@@ -16,6 +17,8 @@ public partial class HomeViewModel : BaseViewModel
     private readonly HistoryService _history;
     private readonly SessionService _session;
     private readonly LocationService _location;
+    private readonly ServerStatus _status;
+    private readonly ConnectionMonitor _monitor;
     private bool _nearbyAsked;
     private CancellationTokenSource? _searchCts;
     private bool _loadedOnce;
@@ -28,8 +31,12 @@ public partial class HomeViewModel : BaseViewModel
         HistoryService history,
         SessionService session,
         LocationService location,
-        PlayerViewModel player)
+        PlayerViewModel player,
+        ServerStatus status,
+        ConnectionMonitor monitor)
     {
+        _status = status;
+        _monitor = monitor;
         _stations = stations;
         _favorites = favorites;
         _spotify = spotify;
@@ -42,6 +49,44 @@ public partial class HomeViewModel : BaseViewModel
         _favorites.FavoritesChanged += (_, _) => SyncFlags();
         _history.HistoryChanged += (_, _) => MainThread.BeginInvokeOnMainThread(RebuildRecent);
         Player.PropertyChanged += OnPlayerChanged;
+        _status.Changed += (_, online) =>
+        {
+            OnPropertyChanged(nameof(OfflineNotice));
+            OnPropertyChanged(nameof(HasOfflineNotice));
+            // Al volver la conexión se recarga el catálogo en directo.
+            if (online && _catalogSource != CatalogSource.Live && _loadedOnce) _ = LoadAsync();
+        };
+    }
+
+    // ---- Aviso de "sin conexión"
+    private CatalogSource _catalogSource = CatalogSource.Live;
+
+    public string? OfflineNotice => _catalogSource switch
+    {
+        CatalogSource.Saved => "Sin conexión con el servidor · emisoras guardadas en tu dispositivo.",
+        CatalogSource.Direct => "Servidor no disponible · catálogo directo de Radio Browser.",
+        CatalogSource.Backup => "Sin conexión · emisoras de reserva incluidas en la app.",
+        _ => _status.IsOffline ? "Sin conexión con el servidor · los cambios se enviarán al volver." : null
+    };
+
+    public bool HasOfflineNotice => OfflineNotice is not null;
+
+    [ObservableProperty] private bool isRetrying;
+
+    [RelayCommand]
+    private async Task RetryConnectionAsync()
+    {
+        if (IsRetrying) return;
+        IsRetrying = true;
+        try
+        {
+            if (await _monitor.CheckNowAsync()) await LoadAsync();
+            else await AlertAsync("Sin conexión", "El servidor sigue sin responder. Mientras tanto puedes seguir escuchando la radio.");
+        }
+        finally
+        {
+            IsRetrying = false;
+        }
     }
 
     public PlayerViewModel Player { get; }
@@ -268,11 +313,15 @@ public partial class HomeViewModel : BaseViewModel
         ErrorMessage = null;
         try
         {
-            var list = await _stations.GetStationsAsync(SearchText, SelectedGenre?.Id, cts.Token);
+            var result = await _stations.GetStationsAsync(SearchText, SelectedGenre?.Id, cts.Token);
             if (cts.IsCancellationRequested) return;
 
+            _catalogSource = result.Source;
+            OnPropertyChanged(nameof(OfflineNotice));
+            OnPropertyChanged(nameof(HasOfflineNotice));
+
             Stations.Clear();
-            foreach (var s in list) Stations.Add(s);
+            foreach (var s in result.Stations) Stations.Add(s);
             SyncFlags();
             IsEmpty = Stations.Count == 0;
         }

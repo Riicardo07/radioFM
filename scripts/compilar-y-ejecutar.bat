@@ -1,18 +1,23 @@
 @echo off
 REM ============================================================
-REM  RadioFreeDAM - compila, prueba y arranca la API y la app Windows
+REM  RadioFreeDAM - compila, prueba y arranca todo en modo Release
+REM  (mucho mas fluido que Debug) y deja listos los instalables:
+REM    dist\windows\RadioFreeDAM.App.exe   -> cualquier PC con Windows 10/11
+REM    dist\android\RadioFreeDAM.apk       -> cualquier movil Android o emulador
+REM  Si hay un movil o emulador conectado (adb), instala la app en el.
 REM  Todo lo que pasa queda en la carpeta logs\
 REM ============================================================
 chcp 65001 >nul
 cd /d "%~dp0.."
 if not exist logs mkdir logs
+if not exist dist mkdir dist
 
-echo [1/7] Comprobando SDK de .NET...
+echo [1/9] Comprobando SDK de .NET...
 dotnet --list-sdks > logs\01-sdks.txt 2>&1
 dotnet workload list > logs\02-workloads.txt 2>&1
 
-echo [2/7] Compilando la API...
-dotnet build src\RadioFreeDAM.Api\RadioFreeDAM.Api.csproj -c Debug > logs\03-api-build.log 2>&1
+echo [2/9] Compilando la API...
+dotnet build src\RadioFreeDAM.Api\RadioFreeDAM.Api.csproj -c Release > logs\03-api-build.log 2>&1
 if errorlevel 1 (
   echo ERROR compilando la API. Mira logs\03-api-build.log
   echo API_BUILD_FAILED > logs\resultado.txt
@@ -20,40 +25,71 @@ if errorlevel 1 (
   exit /b 1
 )
 
-echo [3/7] Ejecutando los tests automaticos...
-dotnet test tests\RadioFreeDAM.Api.Tests\RadioFreeDAM.Api.Tests.csproj -c Debug --logger "console;verbosity=normal" > logs\06-tests.log 2>&1
+echo [3/9] Ejecutando los tests automaticos...
+dotnet test tests\RadioFreeDAM.Api.Tests\RadioFreeDAM.Api.Tests.csproj -c Release --logger "console;verbosity=normal" > logs\06-tests.log 2>&1
 if errorlevel 1 (
   echo AVISO: algun test ha fallado. Mira logs\06-tests.log
 ) else (
   echo Tests OK.
 )
 
-echo [4/7] Arrancando la API en http://localhost:5080 ...
-start "RadioFreeDAM API" /D "%cd%\src\RadioFreeDAM.Api" cmd /k "dotnet run --no-build --launch-profile RadioFreeDAM.Api"
-
-echo [5/7] Compilando la app Windows (la primera vez tarda varios minutos)...
-dotnet build src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -c Debug -f net10.0-windows10.0.19041.0 > logs\04-app-build.log 2>&1
+echo [4/9] Permitiendo que los moviles de tu Wi-Fi encuentren la API (cortafuegos)...
+REM Solo red privada (casa), nunca redes publicas. Necesita permisos de administrador:
+REM si falla, ejecuta este .bat con "Ejecutar como administrador" una vez.
+netsh advfirewall firewall delete rule name="RadioFreeDAM API" >nul 2>&1
+netsh advfirewall firewall add rule name="RadioFreeDAM API" dir=in action=allow protocol=TCP localport=5080 profile=private > logs\08-firewall.log 2>&1
+netsh advfirewall firewall delete rule name="RadioFreeDAM descubrimiento" >nul 2>&1
+netsh advfirewall firewall add rule name="RadioFreeDAM descubrimiento" dir=in action=allow protocol=UDP localport=5081 profile=private >> logs\08-firewall.log 2>&1
 if errorlevel 1 (
-  echo ERROR compilando la app. Mira logs\04-app-build.log
+  echo AVISO: sin permisos de administrador. El PC y el emulador funcionan igual;
+  echo        para un movil real ejecuta este .bat como administrador una vez.
+)
+
+echo [5/9] Arrancando la API en http://localhost:5080 ...
+start "RadioFreeDAM API" /D "%cd%\src\RadioFreeDAM.Api" cmd /k "dotnet run -c Release --no-build --launch-profile RadioFreeDAM.Api"
+
+echo [6/9] Generando la app de Windows (.exe autonomo; la primera vez tarda varios minutos)...
+dotnet publish src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -c Release -f net10.0-windows10.0.19041.0 -r win-x64 ^
+  -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None ^
+  -o dist\windows > logs\04-app-build.log 2>&1
+if errorlevel 1 (
+  echo ERROR compilando la app de Windows. Mira logs\04-app-build.log
   echo APP_BUILD_FAILED > logs\resultado.txt
   pause
   exit /b 1
 )
 
-echo [6/7] Abriendo la app...
-start "RadioFreeDAM App" /D "%cd%" cmd /c "dotnet run --no-build --project src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -f net10.0-windows10.0.19041.0 > logs\05-app-run.log 2>&1"
+echo [7/9] Abriendo la app...
+start "" "%cd%\dist\windows\RadioFreeDAM.App.exe"
 echo OK > logs\resultado.txt
 
-echo [7/7] Comprobando que la app tambien compila para Android (puede tardar; puedes usar la app mientras)...
-dotnet build src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -c Debug -f net10.0-android > logs\07-android-build.log 2>&1
+echo [8/9] Generando el APK para moviles Android y emuladores (puede tardar; puedes usar la app mientras)...
+dotnet publish src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -c Release -f net10.0-android ^
+  -p:AndroidPackageFormat=apk -o dist\android-build > logs\07-android-build.log 2>&1
 if errorlevel 1 (
   echo AVISO: la compilacion Android ha fallado. Mira logs\07-android-build.log
   echo ANDROID_FAILED > logs\android.txt
+  goto fin
+)
+if not exist dist\android mkdir dist\android
+for %%f in (dist\android-build\*-Signed.apk) do copy /y "%%f" dist\android\RadioFreeDAM.apk >nul
+echo OK > logs\android.txt
+echo APK listo: dist\android\RadioFreeDAM.apk
+
+echo [9/9] Instalando en el movil o emulador conectado (si hay alguno)...
+set "ADB=adb"
+where adb >nul 2>&1 || set "ADB=%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe"
+if not exist "%ADB%" if not "%ADB%"=="adb" set "ADB=%ProgramFiles(x86)%\Android\android-sdk\platform-tools\adb.exe"
+"%ADB%" devices > logs\09-adb.log 2>&1
+findstr /r /c:"device$" logs\09-adb.log >nul
+if errorlevel 1 (
+  echo No hay ningun movil ni emulador conectado. Para instalarla, copia dist\android\RadioFreeDAM.apk al movil.
 ) else (
-  echo Android OK.
-  echo OK > logs\android.txt
+  "%ADB%" install -r dist\android\RadioFreeDAM.apk >> logs\09-adb.log 2>&1
+  if errorlevel 1 (echo AVISO: no se pudo instalar. Mira logs\09-adb.log) else (echo App instalada en el movil/emulador.)
 )
 
+:fin
 echo.
-echo Todo listo. Puedes cerrar esta ventana.
-timeout /t 10 >nul
+echo Todo listo. Instalables en la carpeta dist\. Puedes cerrar esta ventana.
+timeout /t 15 >nul

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:RadioFreeDAM.App.ViewModels"
              xmlns:c="clr-namespace:RadioFreeDAM.App.Controls"
+             xmlns:models="clr-namespace:RadioFreeDAM.App.Models"
              x:Class="RadioFreeDAM.App.Views.SecurityPage"
              x:DataType="vm:SecurityViewModel"
              Title="Cuenta y seguridad">
@@ -50,6 +51,48 @@
                     </Border>
 
                     <Button Text="Cambiar contraseña" Command="{Binding ChangePasswordCommand}" IsEnabled="{Binding IsNotBusy}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Actividad reciente -->
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                        <c:IconView Glyph="{x:Static c:Icons.History}" IconColor="{StaticResource Primary}" IconSize="20" />
+                        <Label Grid.Column="1" Text="Actividad reciente" FontAttributes="Bold" FontSize="16" VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="Si ves un acceso o un intento que no reconoces, cambia la contraseña y cierra la sesión en todos los dispositivos."
+                           Style="{StaticResource Caption}" LineBreakMode="WordWrap" />
+                    <Border IsVisible="{Binding HasWarnings}" Padding="12,8" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                            BackgroundColor="{StaticResource DangerSoft}">
+                        <Label Text="Ha habido intentos de acceso con contraseña incorrecta esta semana." FontSize="12.5"
+                               TextColor="{StaticResource Danger}" LineBreakMode="WordWrap" />
+                    </Border>
+                    <Label Text="{Binding ActivityMessage}" Style="{StaticResource Caption}"
+                           IsVisible="{Binding ActivityMessage, Converter={StaticResource IsNotEmpty}}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Activity}" Spacing="10" IsVisible="{Binding HasActivity}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:SecurityEventDto">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                                    <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                             Color="{StaticResource Success}">
+                                        <BoxView.Triggers>
+                                            <DataTrigger TargetType="BoxView" Binding="{Binding IsWarning}" Value="True">
+                                                <Setter Property="Color" Value="{StaticResource Danger}" />
+                                            </DataTrigger>
+                                        </BoxView.Triggers>
+                                    </BoxView>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="1">
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                            <Label Text="{Binding Description}" FontSize="14" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                                            <Label Grid.Column="1" Text="{Binding WhenText}" Style="{StaticResource Caption}" />
+                                        </Grid>
+                                        <Label Text="{Binding DetailText}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Border>
 

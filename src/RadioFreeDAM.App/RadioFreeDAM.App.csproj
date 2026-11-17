@@ -3,6 +3,8 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0-android</TargetFrameworks>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <!-- iPhone, iPad y Mac: se compilan desde un Mac (Apple no permite hacerlo desde Windows o Linux). -->
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">$(TargetFrameworks);net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
 
     <OutputType>Exe</OutputType>
     <RootNamespace>RadioFreeDAM.App</RootNamespace>
@@ -14,8 +16,8 @@
     <!-- Identidad de la app -->
     <ApplicationTitle>RadioFreeDAM</ApplicationTitle>
     <ApplicationId>com.riicardo07.radiofreedam</ApplicationId>
-    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
-    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.1</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
 
     <!-- Windows sin empaquetar (se ejecuta directamente desde Visual Studio) -->
     <WindowsPackageType>None</WindowsPackageType>
@@ -29,6 +31,17 @@
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
     <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
     <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <!--
+    Release Android: código precompilado (AOT con perfil) para que arranque y se mueva rápido, y
+    para cualquier móvil: físico de 64/32 bits (arm64, arm) y emuladores (x64).
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <RuntimeIdentifiers>android-arm64;android-arm;android-x64</RuntimeIdentifiers>
+    <AndroidEnableProfiledAot>true</AndroidEnableProfiledAot>
   </PropertyGroup>
 
   <!-- Release Android: AAB para Google Play -->
@@ -36,10 +49,15 @@
     <AndroidPackageFormat>aab</AndroidPackageFormat>
   </PropertyGroup>
 
+
+  <!-- Release Windows: el .exe autónomo se genera con "dotnet publish" (ver scripts/compilar-y-ejecutar.bat). -->
+
   <ItemGroup>
     <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0D0D12" />
     <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0D0D12" BaseSize="160,160" />
     <MauiImage Include="Resources\Images\*" />
+    <!-- Emisoras de reserva: el mismo archivo que usa la API (un solo sitio que mantener). -->
+    <MauiAsset Include="..\RadioFreeDAM.Api\Data\Seed\stations.json" LogicalName="stations.json" />
   </ItemGroup>
 
   <ItemGroup>

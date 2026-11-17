@@ -71,7 +71,7 @@
 
                         <BoxView Style="{StaticResource Divider}" Margin="68,0,0,0" />
 
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,14">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" Padding="16,14" IsVisible="{Binding IsRegistered}">
                             <Grid.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding GoToSecurityCommand}" />
                             </Grid.GestureRecognizers>
@@ -105,7 +105,9 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Button Text="Cerrar sesión" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}" />
+                <Button Text="Cerrar sesión" Style="{StaticResource DangerButton}" Command="{Binding LogoutCommand}"
+                        IsVisible="{Binding IsRegistered}" />
+                <Button Text="Iniciar sesión o crear cuenta" Command="{Binding LogoutCommand}" IsVisible="{Binding IsGuest}" />
 
                 <Label Text="RadioFreeDAM 1.0 · Proyecto DAM 2026–2027&#10;Catálogo de emisoras: radio-browser.info"
                        Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap"

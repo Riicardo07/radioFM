@@ -22,16 +22,29 @@ public partial class ProfileViewModel(
     [ObservableProperty] private int totalPlays;
     [ObservableProperty] private string serverUrl = string.Empty;
     [ObservableProperty] private string lastListened = "—";
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRegistered))]
+    private bool isGuest;
+
+    public bool IsRegistered => !IsGuest;
 
     [RelayCommand]
     private async Task AppearingAsync()
     {
+        IsGuest = session.IsGuest;
         DisplayName = session.User?.DisplayName ?? "";
-        Email = session.User?.Email ?? "";
+        Email = IsGuest ? "Modo invitado · tus datos se guardan solo en este dispositivo" : session.User?.Email ?? "";
         Initial = string.IsNullOrEmpty(DisplayName) ? "?" : DisplayName.Trim()[..1].ToUpperInvariant();
         FavoritesCount = favorites.Count;
         ServerUrl = settings.ApiBaseUrl;
         UpdateHistoryStats();
+
+        if (IsGuest)
+        {
+            try { await history.LoadAsync(); } catch (ApiException) { }
+            UpdateHistoryStats();
+            return;
+        }
 
         try
         {
@@ -64,6 +77,11 @@ public partial class ProfileViewModel(
     [RelayCommand]
     private async Task LogoutAsync()
     {
+        if (IsGuest)
+        {
+            await signOut.SignOutAsync();
+            return;
+        }
         if (!await ConfirmAsync("Cerrar sesión", "¿Seguro que quieres salir de tu cuenta?", "Salir", "Cancelar")) return;
 
         await signOut.SignOutAsync();

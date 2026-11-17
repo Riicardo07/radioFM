@@ -1,13 +1,17 @@
 using RadioFreeDAM.App.Models;
+using RadioFreeDAM.App.Services.Offline;
 
 namespace RadioFreeDAM.App.Services;
 
 /// <summary>
 /// Favoritas del usuario. Guarda en memoria los Ids para que todas las pantallas
 /// pinten el corazón igual, y avisa con FavoritesChanged cuando algo cambia.
+/// Funciona también sin conexión: hay una copia cifrada en el dispositivo y los cambios
+/// hechos sin servidor se envían solos cuando vuelve (OfflineQueue + SyncService).
 /// </summary>
-public class FavoritesService(ApiClient api)
+public class FavoritesService(ApiClient api, LocalStore store, SessionService session, OfflineQueue queue)
 {
+    private const string StoreKey = "favorites";
     private readonly HashSet<string> _ids = new();
     private List<Station> _items = new();
 
@@ -20,7 +24,21 @@ public class FavoritesService(ApiClient api)
 
     public async Task<IReadOnlyList<Station>> LoadAsync(CancellationToken ct = default)
     {
-        var dtos = await api.GetAsync<List<FavoriteDto>>("/api/favorites", ct);
+        List<FavoriteDto> dtos;
+        try
+        {
+            if (session.IsGuest) throw new ApiException("Invitado", unavailable: true);
+            dtos = await api.GetAsync<List<FavoriteDto>>("/api/favorites", ct, CacheMode.None);
+            await SaveLocalAsync(dtos);
+        }
+        catch (ApiException ex) when (ex.IsUnavailable)
+        {
+            // Sin servidor: la copia del dispositivo (que ya incluye los cambios hechos sin conexión).
+            var local = await store.ReadAsync<List<FavoriteDto>>(session.StorageScope, StoreKey);
+            if (local is null && !session.IsGuest && _items.Count == 0) throw;
+            dtos = local ?? ToDtos();
+        }
+
         _items = dtos.Select(d => new Station
         {
             Id = d.StationId,
@@ -40,14 +58,20 @@ public class FavoritesService(ApiClient api)
 
     public async Task AddAsync(Station station)
     {
+        var request = new AddFavoriteRequest(
+            station.Id, station.Name, station.StreamUrl, station.FaviconUrl, station.Tags, station.Country);
         try
         {
-            await api.PostAsync<FavoriteDto>("/api/favorites", new AddFavoriteRequest(
-                station.Id, station.Name, station.StreamUrl, station.FaviconUrl, station.Tags, station.Country));
+            if (session.IsGuest) throw new ApiException("Invitado", unavailable: true);
+            await api.PostAsync<FavoriteDto>("/api/favorites", request);
         }
         catch (ApiException ex) when (ex.IsConflict)
         {
             // Ya estaba en el servidor: simplemente sincronizamos el estado local.
+        }
+        catch (ApiException ex) when (ex.IsUnavailable)
+        {
+            await queue.EnqueueAsync(PendingOperation.AddFavorite, request);
         }
 
         if (_ids.Add(station.Id))
@@ -59,6 +83,7 @@ public class FavoritesService(ApiClient api)
                 IsFavorite = true
             });
         }
+        await SaveLocalAsync(ToDtos());
         FavoritesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -66,15 +91,21 @@ public class FavoritesService(ApiClient api)
     {
         try
         {
+            if (session.IsGuest) throw new ApiException("Invitado", unavailable: true);
             await api.DeleteAsync("/api/favorites/" + Uri.EscapeDataString(stationId));
         }
         catch (ApiException ex) when (ex.IsNotFound)
         {
             // Ya no existía en el servidor.
         }
+        catch (ApiException ex) when (ex.IsUnavailable)
+        {
+            await queue.EnqueueAsync(PendingOperation.RemoveFavorite, stationId);
+        }
 
         _ids.Remove(stationId);
         _items.RemoveAll(s => s.Id == stationId);
+        await SaveLocalAsync(ToDtos());
         FavoritesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -88,4 +119,10 @@ public class FavoritesService(ApiClient api)
         _items.Clear();
         FavoritesChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private List<FavoriteDto> ToDtos() => _items
+        .Select(s => new FavoriteDto(s.Id, s.Name, s.StreamUrl, s.FaviconUrl, s.Tags, s.Country, DateTime.UtcNow))
+        .ToList();
+
+    private Task SaveLocalAsync(List<FavoriteDto> dtos) => store.WriteAsync(session.StorageScope, StoreKey, dtos);
 }

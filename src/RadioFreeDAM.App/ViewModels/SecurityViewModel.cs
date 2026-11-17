@@ -1,6 +1,8 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using RadioFreeDAM.App.Helpers;
+using RadioFreeDAM.App.Models;
 using RadioFreeDAM.App.Services;
 
 namespace RadioFreeDAM.App.ViewModels;
@@ -20,12 +22,37 @@ public partial class SecurityViewModel(AuthService auth, SignOutService signOut)
     public string PasswordHint =>
         $"Mínimo {PasswordRules.MinLength} caracteres, con letras y números. Al cambiarla se cerrará la sesión en tus otros dispositivos.";
 
+    /// <summary>Actividad reciente de la cuenta: si aparece algo que no reconoces, cambia la contraseña.</summary>
+    public ObservableCollection<SecurityEventDto> Activity { get; } = new();
+
+    [ObservableProperty] private bool hasActivity;
+    [ObservableProperty] private bool hasWarnings;
+    [ObservableProperty] private string? activityMessage;
+
     [RelayCommand]
-    private void Appearing()
+    private async Task AppearingAsync()
     {
         ClearFields();
         ErrorMessage = null;
         SuccessMessage = null;
+        await LoadActivityAsync();
+    }
+
+    private async Task LoadActivityAsync()
+    {
+        try
+        {
+            var events = await auth.GetActivityAsync();
+            Activity.Clear();
+            foreach (var e in events.Take(10)) Activity.Add(e);
+            HasActivity = Activity.Count > 0;
+            HasWarnings = events.Any(e => e.IsWarning && DateTime.UtcNow - e.CreatedAt < TimeSpan.FromDays(7));
+            ActivityMessage = null;
+        }
+        catch (ApiException ex)
+        {
+            ActivityMessage = ex.IsUnavailable ? "La actividad se ve cuando hay conexión con el servidor." : ex.Message;
+        }
     }
 
     [RelayCommand]

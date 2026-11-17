@@ -29,10 +29,13 @@
                     <Label Text="{Binding StatusMessage}" FontAttributes="Bold" FontSize="13.5"
                            TextColor="{Binding StatusOk, Converter={StaticResource StatusColor}}" />
 
+                    <Button Text="Buscar automáticamente" Command="{Binding DiscoverCommand}" IsEnabled="{Binding IsNotBusy}" />
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="24" />
+
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
                         <Button Text="Probar" Style="{StaticResource SecondaryButton}"
                                 Command="{Binding TestCommand}" IsEnabled="{Binding IsNotBusy}" />
-                        <Button Grid.Column="1" Text="Guardar" Command="{Binding SaveCommand}" />
+                        <Button Grid.Column="1" Text="Guardar" Style="{StaticResource SecondaryButton}" Command="{Binding SaveCommand}" />
                     </Grid>
                 </VerticalStackLayout>
             </Border>

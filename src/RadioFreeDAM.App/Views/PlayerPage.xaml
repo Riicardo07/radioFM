@@ -34,194 +34,196 @@
         </VerticalStackLayout>
 
         <!-- ===== Reproduciendo ===== -->
-        <ScrollView IsVisible="{Binding HasMedia}">
-            <VerticalStackLayout Padding="20,24,20,28" Spacing="18" MaximumWidthRequest="560">
+        <Grid IsVisible="{Binding HasMedia}" RowDefinitions="Auto,*" Padding="20,20,20,0">
 
-                <!-- Barra superior: origen + acciones -->
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2">
-                    <Border Style="{StaticResource Pill}" BackgroundColor="{StaticResource SurfaceHigh}" VerticalOptions="Center">
-                        <HorizontalStackLayout Spacing="6">
-                            <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="3.5" VerticalOptions="Center"
-                                     Color="{StaticResource Primary}" IsVisible="{Binding IsRadio}" />
-                            <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="3.5" VerticalOptions="Center"
-                                     Color="{StaticResource SpotifyGreen}" IsVisible="{Binding IsSpotify}" />
-                            <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="3.5" VerticalOptions="Center"
-                                     Color="{StaticResource YouTubeRed}" IsVisible="{Binding IsYouTube}" />
-                            <Label Text="{Binding SourceBadge}" FontSize="11" FontAttributes="Bold" CharacterSpacing="1.2" />
-                        </HorizontalStackLayout>
-                    </Border>
-                    <c:IconButton Grid.Column="1" Glyph="{x:Static c:Icons.Timer}" IconSize="21"
-                                  IconColor="{StaticResource TextSecondary}" Command="{Binding SleepTimerCommand}"
-                                  SemanticProperties.Description="Temporizador de apagado" />
-                    <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Share}" IconSize="20"
-                                  IconColor="{StaticResource TextSecondary}" Command="{Binding ShareCommand}"
-                                  SemanticProperties.Description="Compartir" />
-                    <c:IconButton Grid.Column="3" Glyph="{x:Static c:Icons.OpenExternal}" IconSize="20"
-                                  IconColor="{StaticResource TextSecondary}" Command="{Binding OpenExternalCommand}"
-                                  SemanticProperties.Description="Abrir fuera de la app" />
-                </Grid>
-
-                <!-- Temporizador activo -->
-                <Border IsVisible="{Binding HasSleepTimer}" Padding="14,8" StrokeThickness="0" StrokeShape="RoundRectangle 14"
-                        BackgroundColor="{StaticResource PrimarySoft}">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-                        <c:IconView Glyph="{x:Static c:Icons.Timer}" IconColor="{StaticResource Primary}" IconSize="18" />
-                        <Label Grid.Column="1" Text="{Binding SleepText}" FontSize="13.5" FontAttributes="Bold" VerticalOptions="Center" />
-                        <Button Grid.Column="2" Text="Cancelar" Style="{StaticResource LinkButton}" HeightRequest="32" FontSize="13"
-                                Command="{Binding CancelSleepTimerCommand}" />
+            <!-- Cabecera fija: origen, temporizador, compartir... -->
+            <VerticalStackLayout Grid.Row="0" Spacing="12" MaximumWidthRequest="720">
+                    <!-- Barra superior: origen + acciones -->
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="2">
+                        <Border Style="{StaticResource Pill}" BackgroundColor="{StaticResource SurfaceHigh}" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="6">
+                                <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="3.5" VerticalOptions="Center"
+                                         Color="{StaticResource Primary}" IsVisible="{Binding IsRadio}" />
+                                <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="3.5" VerticalOptions="Center"
+                                         Color="{StaticResource SpotifyGreen}" IsVisible="{Binding IsSpotify}" />
+                                <BoxView WidthRequest="7" HeightRequest="7" CornerRadius="3.5" VerticalOptions="Center"
+                                         Color="{StaticResource YouTubeRed}" IsVisible="{Binding IsYouTube}" />
+                                <Label Text="{Binding SourceBadge}" FontSize="11" FontAttributes="Bold" CharacterSpacing="1.2" />
+                            </HorizontalStackLayout>
+                        </Border>
+                        <c:IconButton Grid.Column="1" Glyph="{x:Static c:Icons.Timer}" IconSize="21"
+                                      IconColor="{StaticResource TextSecondary}" Command="{Binding SleepTimerCommand}"
+                                      SemanticProperties.Description="Temporizador de apagado" />
+                        <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Share}" IconSize="20"
+                                      IconColor="{StaticResource TextSecondary}" Command="{Binding ShareCommand}"
+                                      SemanticProperties.Description="Compartir" />
+                        <c:IconButton Grid.Column="3" Glyph="{x:Static c:Icons.OpenExternal}" IconSize="20"
+                                      IconColor="{StaticResource TextSecondary}" Command="{Binding OpenExternalCommand}"
+                                      SemanticProperties.Description="Abrir fuera de la app" />
                     </Grid>
-                </Border>
 
-                <!-- =========================== RADIO =========================== -->
-                <VerticalStackLayout IsVisible="{Binding IsRadio}" Spacing="18">
-                    <Border WidthRequest="264" HeightRequest="264" HorizontalOptions="Center" StrokeThickness="0"
-                            StrokeShape="RoundRectangle 32" BackgroundColor="{StaticResource Surface}">
-                        <Border.Shadow>
-                            <Shadow Brush="#FF4D6D" Opacity="0.28" Radius="48" Offset="0,18" />
-                        </Border.Shadow>
-                        <Image Source="{Binding NowImage}" Aspect="AspectFill" />
-                    </Border>
-
-                    <VerticalStackLayout Spacing="6" Margin="0,6,0,0">
-                        <Label Text="{Binding NowTitle}" Style="{StaticResource TitleText}" HorizontalTextAlignment="Center"
-                               LineBreakMode="TailTruncation" MaxLines="2" />
-                        <Label Text="{Binding NowSubtitle}" Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center"
-                               LineBreakMode="TailTruncation" MaxLines="1" />
-                    </VerticalStackLayout>
-
-                    <!-- Estado -->
-                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
-                        <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
-                                           WidthRequest="16" HeightRequest="16" />
-                        <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
-                                 Color="{StaticResource Success}" IsVisible="{Binding IsLive}" />
-                        <Label Text="{Binding StatusText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}">
-                            <Label.Triggers>
-                                <DataTrigger TargetType="Label" Binding="{Binding IsLive}" Value="True">
-                                    <Setter Property="TextColor" Value="{StaticResource Success}" />
-                                </DataTrigger>
-                                <DataTrigger TargetType="Label" Binding="{Binding HasError}" Value="True">
-                                    <Setter Property="TextColor" Value="{StaticResource Danger}" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                        </Label>
-                        <Label Text="{Binding NowQuality, StringFormat='· {0}'}" IsVisible="{Binding HasQuality}"
-                               FontSize="13" TextColor="{StaticResource TextTertiary}" />
-                    </HorizontalStackLayout>
-
-                    <!-- Canción que suena ahora -->
-                    <Border IsVisible="{Binding HasNowPlaying}" Style="{StaticResource Card}" Padding="14,12">
-                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
-                            <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0" StrokeShape="RoundRectangle 12"
-                                    BackgroundColor="{StaticResource PrimarySoft}" VerticalOptions="Center">
-                                <c:IconView Glyph="{x:Static c:Icons.MusicNote}" IconColor="{StaticResource Primary}" IconSize="20" />
-                            </Border>
-                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
-                                <Label Text="Sonando ahora" Style="{StaticResource Overline}" FontSize="10" />
-                                <Label Text="{Binding NowPlayingSong}" Style="{StaticResource ItemTitle}" />
-                                <Label Text="{Binding NowPlayingArtist}" Style="{StaticResource Caption}" IsVisible="{Binding HasNowPlayingArtist}" />
-                            </VerticalStackLayout>
-                            <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Headphones}" IconSize="18" Diameter="36"
-                                          IconColor="#0B0B0B" Fill="{StaticResource SpotifyBrush}"
-                                          Command="{Binding SearchSongOnSpotifyCommand}"
-                                          SemanticProperties.Description="Buscar la canción en Spotify" />
-                            <c:IconButton Grid.Column="3" Glyph="{x:Static c:Icons.Video}" IconSize="18" Diameter="36"
-                                          IconColor="White" Fill="{StaticResource YouTubeBrush}"
-                                          Command="{Binding SearchSongOnYouTubeCommand}"
-                                          SemanticProperties.Description="Buscar la canción en YouTube" />
+                    <!-- Temporizador activo -->
+                    <Border IsVisible="{Binding HasSleepTimer}" Padding="14,8" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                            BackgroundColor="{StaticResource PrimarySoft}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <c:IconView Glyph="{x:Static c:Icons.Timer}" IconColor="{StaticResource Primary}" IconSize="18" />
+                            <Label Grid.Column="1" Text="{Binding SleepText}" FontSize="13.5" FontAttributes="Bold" VerticalOptions="Center" />
+                            <Button Grid.Column="2" Text="Cancelar" Style="{StaticResource LinkButton}" HeightRequest="32" FontSize="13"
+                                    Command="{Binding CancelSleepTimerCommand}" />
                         </Grid>
                     </Border>
-
-                    <Border IsVisible="{Binding HasError}" Style="{StaticResource Card}" Padding="14,12"
-                            BackgroundColor="{StaticResource DangerSoft}" Stroke="Transparent">
-                        <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
-                    </Border>
-
-                    <!-- Controles -->
-                    <Grid ColumnDefinitions="*,Auto,*" Margin="0,2,0,0">
-                        <c:IconButton HorizontalOptions="Center" IconSize="26" Diameter="52"
-                                      Glyph="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteGlyph}}"
-                                      IconColor="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteColor}}"
-                                      Command="{Binding ToggleFavoriteCommand}" />
-                        <Grid Grid.Column="1" WidthRequest="80" HeightRequest="80">
-                            <c:IconButton Glyph="{Binding PlayGlyph}" IconSize="34" Diameter="80" IconColor="#0D0D12"
-                                          Fill="{StaticResource WhiteBrush}" Command="{Binding TogglePlayCommand}" />
-                            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
-                                               WidthRequest="80" HeightRequest="80" Color="{StaticResource Primary}" InputTransparent="True" />
-                        </Grid>
-                        <c:IconButton Grid.Column="2" HorizontalOptions="Center" IconSize="24" Diameter="52"
-                                      Glyph="{x:Static c:Icons.Stop}" IconColor="{StaticResource TextSecondary}"
-                                      Command="{Binding StopCommand}" />
-                    </Grid>
-
-                    <!-- Volumen -->
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="8,4,8,0">
-                        <c:IconView Glyph="{x:Static c:Icons.VolumeDown}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
-                        <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Volume}" VerticalOptions="Center" />
-                        <c:IconView Grid.Column="2" Glyph="{x:Static c:Icons.VolumeUp}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
-                    </Grid>
-                </VerticalStackLayout>
-
-                <!-- ====================== SPOTIFY / YOUTUBE ====================== -->
-                <Grid IsVisible="{Binding IsEmbed}" ColumnDefinitions="64,*" ColumnSpacing="14">
-                    <Border Style="{StaticResource Artwork}" WidthRequest="64" HeightRequest="64" StrokeShape="RoundRectangle 14">
-                        <Image Source="{Binding NowImage}" Aspect="AspectFill" />
-                    </Border>
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3">
-                        <Label Text="{Binding NowTitle}" Style="{StaticResource SectionTitle}" LineBreakMode="TailTruncation" MaxLines="2" />
-                        <Label Text="{Binding NowSubtitle}" FontSize="13" TextColor="{StaticResource SpotifyGreen}">
-                            <Label.Triggers>
-                                <DataTrigger TargetType="Label" Binding="{Binding IsYouTube}" Value="True">
-                                    <Setter Property="TextColor" Value="{StaticResource YouTubeRed}" />
-                                </DataTrigger>
-                            </Label.Triggers>
-                        </Label>
-                    </VerticalStackLayout>
-                </Grid>
-
-                <!-- Reproductor oficial (Spotify o YouTube). Siempre en el árbol visual para poder vaciarlo y pararlo. -->
-                <Border IsVisible="{Binding IsEmbed}" StrokeThickness="1" Stroke="{StaticResource Outline}"
-                        StrokeShape="RoundRectangle 18" BackgroundColor="#121212" HeightRequest="440" Padding="0">
-                    <Border.Triggers>
-                        <DataTrigger TargetType="Border" Binding="{Binding IsYouTube}" Value="True">
-                            <Setter Property="HeightRequest" Value="560" />
-                        </DataTrigger>
-                    </Border.Triggers>
-                    <WebView x:Name="Embed" Source="{Binding EmbedSource}" BackgroundColor="#121212" />
-                </Border>
-
-                <!-- Spotify -->
-                <VerticalStackLayout IsVisible="{Binding IsSpotify}" Spacing="12">
-                    <Label Text="Sin iniciar sesión, Spotify reproduce fragmentos de 30 s. Inicia sesión para escuchar las canciones completas y acceder a tus playlists."
-                           Style="{StaticResource Caption}" MaxLines="3" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
-                        <Button Text="Iniciar sesión" Style="{StaticResource SecondaryButton}" Command="{Binding SpotifyLoginCommand}">
-                            <Button.Triggers>
-                                <DataTrigger TargetType="Button" Binding="{Binding SpotifyLoggedIn}" Value="True">
-                                    <Setter Property="Text" Value="Cambiar de cuenta" />
-                                </DataTrigger>
-                            </Button.Triggers>
-                        </Button>
-                        <Button Grid.Column="1" Text="Abrir en Spotify" Style="{StaticResource SpotifyButton}" Command="{Binding OpenExternalCommand}" />
-                    </Grid>
-                </VerticalStackLayout>
-
-                <!-- YouTube -->
-                <VerticalStackLayout IsVisible="{Binding IsYouTube}" Spacing="12">
-                    <Label Text="Puedes iniciar sesión en YouTube desde el propio reproductor para ver tus listas."
-                           Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
-                    <Button Text="Abrir en YouTube" BackgroundColor="{StaticResource YouTubeRed}" Command="{Binding OpenExternalCommand}" />
-                </VerticalStackLayout>
-
-                <HorizontalStackLayout IsVisible="{Binding IsEmbed}" HorizontalOptions="Center" Spacing="20">
-                    <c:IconButton Glyph="{x:Static c:Icons.Refresh}" IconSize="22" IconColor="{StaticResource TextSecondary}"
-                                  Command="{Binding ReloadEmbedCommand}" SemanticProperties.Description="Recargar" />
-                    <c:IconButton Glyph="{Binding PlayGlyph}" IconSize="22" Diameter="48" IconColor="#0D0D12"
-                                  Fill="{StaticResource WhiteBrush}" Command="{Binding TogglePlayCommand}" />
-                    <c:IconButton Glyph="{x:Static c:Icons.Stop}" IconSize="22" IconColor="{StaticResource TextSecondary}"
-                                  Command="{Binding StopCommand}" />
-                </HorizontalStackLayout>
             </VerticalStackLayout>
-        </ScrollView>
+
+            <!-- Radio: contenido con scroll -->
+            <ScrollView Grid.Row="1" IsVisible="{Binding IsRadio}">
+                <VerticalStackLayout Padding="0,18,0,28" MaximumWidthRequest="560">
+                        <!-- =========================== RADIO =========================== -->
+                        <VerticalStackLayout IsVisible="{Binding IsRadio}" Spacing="18">
+                            <Border WidthRequest="264" HeightRequest="264" HorizontalOptions="Center" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 32" BackgroundColor="{StaticResource Surface}">
+                                <Border.Shadow>
+                                    <Shadow Brush="#FF4D6D" Opacity="0.28" Radius="48" Offset="0,18" />
+                                </Border.Shadow>
+                                <Image Source="{Binding NowImage}" Aspect="AspectFill" />
+                            </Border>
+
+                            <VerticalStackLayout Spacing="6" Margin="0,6,0,0">
+                                <Label Text="{Binding NowTitle}" Style="{StaticResource TitleText}" HorizontalTextAlignment="Center"
+                                       LineBreakMode="TailTruncation" MaxLines="2" />
+                                <Label Text="{Binding NowSubtitle}" Style="{StaticResource BodySecondary}" HorizontalTextAlignment="Center"
+                                       LineBreakMode="TailTruncation" MaxLines="1" />
+                            </VerticalStackLayout>
+
+                            <!-- Estado -->
+                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                                <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                                   WidthRequest="16" HeightRequest="16" />
+                                <BoxView WidthRequest="8" HeightRequest="8" CornerRadius="4" VerticalOptions="Center"
+                                         Color="{StaticResource Success}" IsVisible="{Binding IsLive}" />
+                                <Label Text="{Binding StatusText}" FontSize="13" FontAttributes="Bold" TextColor="{StaticResource TextSecondary}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsLive}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Success}" />
+                                        </DataTrigger>
+                                        <DataTrigger TargetType="Label" Binding="{Binding HasError}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource Danger}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding NowQuality, StringFormat='· {0}'}" IsVisible="{Binding HasQuality}"
+                                       FontSize="13" TextColor="{StaticResource TextTertiary}" />
+                            </HorizontalStackLayout>
+
+                            <!-- Canción que suena ahora -->
+                            <Border IsVisible="{Binding HasNowPlaying}" Style="{StaticResource Card}" Padding="14,12">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                                    <Border WidthRequest="40" HeightRequest="40" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                            BackgroundColor="{StaticResource PrimarySoft}" VerticalOptions="Center">
+                                        <c:IconView Glyph="{x:Static c:Icons.MusicNote}" IconColor="{StaticResource Primary}" IconSize="20" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="1">
+                                        <Label Text="Sonando ahora" Style="{StaticResource Overline}" FontSize="10" />
+                                        <Label Text="{Binding NowPlayingSong}" Style="{StaticResource ItemTitle}" />
+                                        <Label Text="{Binding NowPlayingArtist}" Style="{StaticResource Caption}" IsVisible="{Binding HasNowPlayingArtist}" />
+                                    </VerticalStackLayout>
+                                    <c:IconButton Grid.Column="2" Glyph="{x:Static c:Icons.Headphones}" IconSize="18" Diameter="36"
+                                                  IconColor="#0B0B0B" Fill="{StaticResource SpotifyBrush}"
+                                                  Command="{Binding SearchSongOnSpotifyCommand}"
+                                                  SemanticProperties.Description="Buscar la canción en Spotify" />
+                                    <c:IconButton Grid.Column="3" Glyph="{x:Static c:Icons.Video}" IconSize="18" Diameter="36"
+                                                  IconColor="White" Fill="{StaticResource YouTubeBrush}"
+                                                  Command="{Binding SearchSongOnYouTubeCommand}"
+                                                  SemanticProperties.Description="Buscar la canción en YouTube" />
+                                </Grid>
+                            </Border>
+
+                            <Border IsVisible="{Binding HasError}" Style="{StaticResource Card}" Padding="14,12"
+                                    BackgroundColor="{StaticResource DangerSoft}" Stroke="Transparent">
+                                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center" />
+                            </Border>
+
+                            <!-- Controles -->
+                            <Grid ColumnDefinitions="*,Auto,*" Margin="0,2,0,0">
+                                <c:IconButton HorizontalOptions="Center" IconSize="26" Diameter="52"
+                                              Glyph="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteGlyph}}"
+                                              IconColor="{Binding CurrentStation.IsFavorite, Converter={StaticResource FavoriteColor}}"
+                                              Command="{Binding ToggleFavoriteCommand}" />
+                                <Grid Grid.Column="1" WidthRequest="80" HeightRequest="80">
+                                    <c:IconButton Glyph="{Binding PlayGlyph}" IconSize="34" Diameter="80" IconColor="#0D0D12"
+                                                  Fill="{StaticResource WhiteBrush}" Command="{Binding TogglePlayCommand}" />
+                                    <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                                                       WidthRequest="80" HeightRequest="80" Color="{StaticResource Primary}" InputTransparent="True" />
+                                </Grid>
+                                <c:IconButton Grid.Column="2" HorizontalOptions="Center" IconSize="24" Diameter="52"
+                                              Glyph="{x:Static c:Icons.Stop}" IconColor="{StaticResource TextSecondary}"
+                                              Command="{Binding StopCommand}" />
+                            </Grid>
+
+                            <!-- Volumen -->
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="8,4,8,0">
+                                <c:IconView Glyph="{x:Static c:Icons.VolumeDown}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                                <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding Volume}" VerticalOptions="Center" />
+                                <c:IconView Grid.Column="2" Glyph="{x:Static c:Icons.VolumeUp}" IconColor="{StaticResource TextTertiary}" IconSize="20" />
+                            </Grid>
+                        </VerticalStackLayout>
+                </VerticalStackLayout>
+            </ScrollView>
+
+                    <!-- ====================== SPOTIFY / YOUTUBE ======================
+                         El reproductor web va FUERA de cualquier ScrollView y ocupa todo el alto libre:
+                         un WebView dentro de un ScrollView obliga a recalcular la página entera en cada
+                         fotograma (vídeo a tirones y scroll lento, sobre todo en Android). -->
+                    <Grid Grid.Row="1" IsVisible="{Binding IsEmbed}" RowDefinitions="Auto,*,Auto" RowSpacing="12" Padding="0,14,0,14">
+                        <Grid ColumnDefinitions="56,*,Auto" ColumnSpacing="12">
+                            <Border Style="{StaticResource Artwork}" WidthRequest="56" HeightRequest="56" StrokeShape="RoundRectangle 12">
+                                <Image Source="{Binding NowImage}" Aspect="AspectFill" />
+                            </Border>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                <Label Text="{Binding NowTitle}" Style="{StaticResource ItemTitle}" FontSize="16" LineBreakMode="TailTruncation" MaxLines="1" />
+                                <Label Text="{Binding NowSubtitle}" FontSize="12.5" TextColor="{StaticResource SpotifyGreen}">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsYouTube}" Value="True">
+                                            <Setter Property="TextColor" Value="{StaticResource YouTubeRed}" />
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                            </VerticalStackLayout>
+                            <HorizontalStackLayout Grid.Column="2" Spacing="4" VerticalOptions="Center">
+                                <c:IconButton Glyph="{x:Static c:Icons.Refresh}" IconSize="20" Diameter="40" IconColor="{StaticResource TextSecondary}"
+                                              Command="{Binding ReloadEmbedCommand}" SemanticProperties.Description="Recargar" />
+                                <c:IconButton Glyph="{Binding PlayGlyph}" IconSize="20" Diameter="42" IconColor="#0D0D12"
+                                              Fill="{StaticResource WhiteBrush}" Command="{Binding TogglePlayCommand}" />
+                                <c:IconButton Glyph="{x:Static c:Icons.Stop}" IconSize="20" Diameter="40" IconColor="{StaticResource TextSecondary}"
+                                              Command="{Binding StopCommand}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+
+                        <!-- Reproductor oficial (Spotify o YouTube). Siempre en el árbol visual para poder vaciarlo y pararlo. -->
+                        <Border Grid.Row="1" StrokeThickness="1" Stroke="{StaticResource Outline}" StrokeShape="RoundRectangle 18"
+                                BackgroundColor="#121212" Padding="0" MinimumHeightRequest="280">
+                            <WebView x:Name="Embed" Source="{Binding EmbedSource}" BackgroundColor="#121212" />
+                        </Border>
+
+                        <!-- Spotify -->
+                        <VerticalStackLayout Grid.Row="2" IsVisible="{Binding IsSpotify}" Spacing="10">
+                            <Label Text="Sin iniciar sesión, Spotify reproduce fragmentos de 30 s. Inicia sesión para escuchar las canciones completas."
+                                   Style="{StaticResource Caption}" MaxLines="2" LineBreakMode="WordWrap" HorizontalTextAlignment="Center" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button Text="Iniciar sesión" Style="{StaticResource SecondaryButton}" Command="{Binding SpotifyLoginCommand}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding SpotifyLoggedIn}" Value="True">
+                                            <Setter Property="Text" Value="Cambiar de cuenta" />
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                                <Button Grid.Column="1" Text="Abrir en Spotify" Style="{StaticResource SpotifyButton}" Command="{Binding OpenExternalCommand}" />
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- YouTube -->
+                        <Button Grid.Row="2" IsVisible="{Binding IsYouTube}" Text="Abrir en YouTube" BackgroundColor="{StaticResource YouTubeRed}"
+                                Command="{Binding OpenExternalCommand}" />
+                    </Grid>
+        </Grid>
     </Grid>
 </ContentPage>

@@ -48,6 +48,10 @@ public class AuthService(ApiClient api, SessionService session)
         await session.StartAsync(result, session.Remember);
     }
 
+    /// <summary>Últimos inicios de sesión, intentos fallidos y cambios de la cuenta.</summary>
+    public Task<List<SecurityEventDto>> GetActivityAsync() =>
+        api.GetAsync<List<SecurityEventDto>>("/api/auth/activity", cache: CacheMode.None);
+
     /// <summary>Invalida la sesión en todos los dispositivos (incluido este).</summary>
     public Task LogoutEverywhereAsync() => api.PostAsync<object>("/api/auth/logout-all", new { });
 

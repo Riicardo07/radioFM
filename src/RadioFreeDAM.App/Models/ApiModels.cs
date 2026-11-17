@@ -79,3 +79,26 @@ public record HistoryEntryDto(
     /// <summary>Línea secundaria del historial: "Radio · Hace 5 min · 3 escuchas".</summary>
     public string DetailText => $"{SourceLabel} · {LastPlayedText} · {PlayCountText}";
 }
+
+/// <summary>Actividad de seguridad de la cuenta (inicios de sesión, intentos fallidos...).</summary>
+public record SecurityEventDto(string Type, string Description, bool IsWarning, DateTime CreatedAt, string? Device, string? Ip)
+{
+    public string WhenText => Helpers.TimeText.Relative(CreatedAt);
+
+    /// <summary>"Android 14 · 192.168.1.x" a partir del User-Agent que envía la app.</summary>
+    public string DetailText
+    {
+        get
+        {
+            var device = Device;
+            if (device is not null && device.StartsWith("RadioFreeDAM/", StringComparison.Ordinal))
+            {
+                var open = device.IndexOf('(');
+                var close = device.IndexOf(')');
+                if (open > 0 && close > open) device = device[(open + 1)..close].Split(';')[0].Trim();
+            }
+            var parts = new[] { device, Ip }.Where(p => !string.IsNullOrWhiteSpace(p));
+            return string.Join(" · ", parts);
+        }
+    }
+}

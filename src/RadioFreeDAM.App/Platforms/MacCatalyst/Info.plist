@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>2</integer>
+	</array>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.music</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>XSAppIconAssets</key>
+	<string>Assets.xcassets/appicon.appiconset</string>
+	<!-- La radio sigue sonando con la pantalla bloqueada -->
+	<!-- Ubicación para "lo más escuchado en tu ciudad" (siempre se pregunta antes) -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Para sugerirte lo más escuchado en tu ciudad.</string>
+	<!-- Buscar el servidor de RadioFreeDAM en la red Wi-Fi de casa -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Para encontrar automáticamente el servidor de RadioFreeDAM en tu red Wi-Fi.</string>
+	<!--
+		Muchas emisoras de radio solo emiten por http://. El resto de conexiones de la app
+		(la API en internet) deben ser https, lo exige la propia app.
+	-->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoadsForMedia</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

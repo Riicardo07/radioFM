@@ -29,3 +29,6 @@ logs/
 
 # Copia del catálogo guardada por la API
 src/RadioFreeDAM.Api/cache/
+
+# Instalables generados por el script (exe, apk)
+dist/

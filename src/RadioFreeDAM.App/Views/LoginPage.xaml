@@ -69,6 +69,11 @@
 
                 <Button Text="Crear una cuenta" Style="{StaticResource SecondaryButton}" Command="{Binding GoToRegisterCommand}" />
 
+                <Button Text="Escuchar sin cuenta" Style="{StaticResource GhostButton}" Margin="0,10,0,0"
+                        Command="{Binding ContinueAsGuestCommand}" />
+                <Label Text="Funciona aunque el servidor no esté disponible. Tus favoritas se guardan solo en este dispositivo."
+                       Style="{StaticResource Caption}" HorizontalTextAlignment="Center" Margin="12,0" />
+
                 <Button Text="Configurar servidor" Style="{StaticResource GhostButton}" FontSize="13.5" Margin="0,18,0,0"
                         Command="{Binding GoToSettingsCommand}" HorizontalOptions="Center" />
             </VerticalStackLayout>
