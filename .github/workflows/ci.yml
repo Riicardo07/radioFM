@@ -59,7 +59,15 @@ jobs:
         with:
           fetch-depth: 0   # revisa todo el historial, no solo el último commit
       - name: Gitleaks
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.18.2 detect --source /repo --redact --verbose
+        shell: bash
+        run: |
+          set +e
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.18.2 detect --source /repo --redact \
+            --report-format json --report-path /repo/gitleaks.json
+          code=$?
+          # Cada hallazgo como anotación (archivo, línea y regla; nunca el secreto).
+          python3 -c "import json;[print(f\"::error file={f['File']},line={f['StartLine']}::{f['RuleID']} (commit {f['Commit'][:7]})\") for f in json.load(open('gitleaks.json'))]" || true
+          exit $code
 
   docker:
     name: Imagen Docker de la API
