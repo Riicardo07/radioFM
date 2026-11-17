@@ -95,7 +95,7 @@ public static class MauiProgram
     private static void ConfigureWebViewPerformance()
     {
 #if ANDROID
-        global::Microsoft.Maui.Handlers.WebViewHandler.Mapper.AppendToMapping("RadioFreeDAMPerformance", (handler, _) =>
+        global::Microsoft.Maui.Handlers.WebViewHandler.Mapper.AppendToMapping("RadioFreeDAMPerformance", (handler, view) =>
         {
             var web = handler.PlatformView;
             web.SetLayerType(global::Android.Views.LayerType.Hardware, null);
@@ -108,7 +108,7 @@ public static class MauiProgram
             web.Settings.SetGeolocationEnabled(false);
         });
 #elif WINDOWS
-        global::Microsoft.Maui.Handlers.WebViewHandler.Mapper.AppendToMapping("RadioFreeDAMPerformance", async (handler, _) =>
+        global::Microsoft.Maui.Handlers.WebViewHandler.Mapper.AppendToMapping("RadioFreeDAMPerformance", async (handler, view) =>
         {
             try
             {
