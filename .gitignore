@@ -26,3 +26,6 @@ AppPackages/
 
 # Logs de los scripts
 logs/
+
+# Copia del catálogo guardada por la API
+src/RadioFreeDAM.Api/cache/

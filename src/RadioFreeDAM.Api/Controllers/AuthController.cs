@@ -49,6 +49,15 @@ public class AuthController(IAuthService auth) : ApiControllerBase
         return FromResult(await auth.LogoutEverywhereAsync(userId, ct), StatusCodes.Status204NoContent);
     }
 
+    /// <summary>GET /api/auth/activity → últimos inicios de sesión, intentos fallidos y cambios de la cuenta.</summary>
+    [Authorize]
+    [HttpGet("activity")]
+    public async Task<IActionResult> Activity(CancellationToken ct)
+    {
+        if (CurrentUserId is not int userId) return Unauthorized(new ErrorResponse("Token no válido."));
+        return FromResult(await auth.GetActivityAsync(userId, ct));
+    }
+
     /// <summary>POST /api/auth/delete-account { password } → borra la cuenta y todos sus datos.</summary>
     [Authorize]
     [HttpPost("delete-account")]

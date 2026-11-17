@@ -50,3 +50,21 @@ jobs:
                   text = ((msg.text if msg is not None else "") + " | " + (st.text[:600] if st is not None and st.text else ""))
                   text = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
                   print(f"::error title={r.get('testName')[:120]}::{text[:1500]}")
+
+  secretos:
+    name: Sin secretos en el código
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # revisa todo el historial, no solo el último commit
+      - name: Gitleaks
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.18.2 detect --source /repo --redact --verbose
+
+  docker:
+    name: Imagen Docker de la API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir la imagen
+        run: docker build -t radiofreedam-api -f src/RadioFreeDAM.Api/Dockerfile .

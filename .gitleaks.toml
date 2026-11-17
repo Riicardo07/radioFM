@@ -1,0 +1,8 @@
+# Configuración del escáner de secretos (CI). Se usan las reglas por defecto de gitleaks.
+# Los tests contienen claves JWT de prueba que no son secretos reales.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Claves de prueba de los tests"
+paths = ['''tests/''']

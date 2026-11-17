@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PlayHistoryEntry> PlayHistory => Set<PlayHistoryEntry>();
     public DbSet<YouTubeStation> YouTubeStations => Set<YouTubeStation>();
     public DbSet<UserSecurity> UserSecurity => Set<UserSecurity>();
+    public DbSet<SecurityEvent> SecurityEvents => Set<SecurityEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -105,6 +106,16 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .WithOne()
              .HasForeignKey<UserSecurity>(s => s.UserId)
              .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<SecurityEvent>(e =>
+        {
+            e.ToTable("security_events");
+            e.Property(x => x.Type).HasMaxLength(32).IsRequired();
+            e.Property(x => x.Device).HasMaxLength(120);
+            e.Property(x => x.IpMasked).HasMaxLength(64);
+            e.HasIndex(x => new { x.UserId, x.CreatedAt });
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

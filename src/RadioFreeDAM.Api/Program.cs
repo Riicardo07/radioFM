@@ -50,6 +50,13 @@ builder.Services.AddScoped<IStationService, StationService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<LoginThrottle>();
+
+// ---------- Descubrimiento automático en la red local (UDP 5081) ----------
+builder.Services.Configure<DiscoveryOptions>(builder.Configuration.GetSection("Discovery"));
+builder.Services.AddHostedService<LanDiscoveryService>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ISecurityEventRepository, SecurityEventRepository>();
+builder.Services.AddScoped<ISecurityEventLog, SecurityEventLog>();
 builder.Services.AddMemoryCache(o => o.SizeLimit = CacheExtensions.MaxEntries); // la caché no puede crecer sin límite
 
 // ---------- Historial de escucha ----------
@@ -96,9 +103,12 @@ builder.Services.AddHttpClient<ISpotifyClient, SpotifyClient>(client =>
 
 // ---------- Radio Browser (API externa) ----------
 builder.Services.Configure<RadioBrowserOptions>(builder.Configuration.GetSection("RadioBrowser"));
+builder.Services.Configure<CatalogOptions>(builder.Configuration.GetSection("Catalog"));
+builder.Services.AddSingleton<RadioBrowserHealth>();      // cortacircuitos compartido
+builder.Services.AddSingleton<CatalogSnapshotStore>();    // última copia buena del catálogo en disco
 builder.Services.AddHttpClient<IRadioBrowserClient, RadioBrowserClient>(client =>
 {
-    client.Timeout = TimeSpan.FromSeconds(10);
+    client.Timeout = TimeSpan.FromSeconds(25); // cada servidor espejo tiene además su propio límite de 5 s
     client.MaxResponseContentBufferSize = 16 * 1024 * 1024;
     client.DefaultRequestHeaders.UserAgent.ParseAdd("RadioFreeDAM/1.0");
 });

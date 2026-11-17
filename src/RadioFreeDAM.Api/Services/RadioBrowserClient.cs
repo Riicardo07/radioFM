@@ -6,7 +6,17 @@ namespace RadioFreeDAM.Api.Services;
 
 public class RadioBrowserOptions
 {
-    public List<string> Servers { get; set; } = new() { "https://de1.api.radio-browser.info" };
+    /// <summary>Servidores espejo por defecto (si appsettings no indica ninguno).</summary>
+    public static readonly string[] DefaultServers =
+    [
+        "https://de1.api.radio-browser.info",
+        "https://de2.api.radio-browser.info",
+        "https://fi1.api.radio-browser.info",
+        "https://at1.api.radio-browser.info"
+    ];
+
+    // Vacía por defecto: si tuviera valores, la configuración los AÑADIRÍA en vez de sustituirlos.
+    public List<string> Servers { get; set; } = new();
     public int CacheMinutes { get; set; } = 5;
     public int DefaultLimit { get; set; } = 60;
 }
@@ -45,12 +55,71 @@ public interface IRadioBrowserClient
 }
 
 /// <summary>
-/// Cliente HTTP de la API externa Radio Browser (https://api.radio-browser.info).
-/// Prueba varios servidores espejo por si alguno no responde.
+/// Estado compartido de Radio Browser (una sola instancia para toda la API):
+/// - Recuerda qué servidor espejo funcionó la última vez para empezar por él.
+/// - "Cortacircuitos": tras varios fallos seguidos deja de intentarlo un rato y la API responde al
+///   momento con la caché o las emisoras de reserva, en vez de hacer esperar a la app.
 /// </summary>
-public class RadioBrowserClient(HttpClient http, IOptions<RadioBrowserOptions> options, ILogger<RadioBrowserClient> logger)
-    : IRadioBrowserClient
+public class RadioBrowserHealth(TimeProvider? time = null)
 {
+    public const int FailuresToOpen = 3;
+    public static readonly TimeSpan OpenTime = TimeSpan.FromSeconds(30);
+
+    private readonly TimeProvider _time = time ?? TimeProvider.System;
+    private readonly object _lock = new();
+    private int _failures;
+    private DateTimeOffset _openUntil = DateTimeOffset.MinValue;
+
+    /// <summary>Índice del último servidor que respondió bien.</summary>
+    public int PreferredServer { get; private set; }
+
+    /// <summary>true mientras no se debe molestar a Radio Browser.</summary>
+    public bool IsOpen
+    {
+        get { lock (_lock) return _time.GetUtcNow() < _openUntil; }
+    }
+
+    /// <summary>"ok", "degradado" (fallando) o "caido" (cortacircuitos abierto).</summary>
+    public string Status
+    {
+        get
+        {
+            lock (_lock)
+                return _time.GetUtcNow() < _openUntil ? "caido" : _failures > 0 ? "degradado" : "ok";
+        }
+    }
+
+    public void ReportSuccess(int serverIndex)
+    {
+        lock (_lock)
+        {
+            _failures = 0;
+            _openUntil = DateTimeOffset.MinValue;
+            PreferredServer = serverIndex;
+        }
+    }
+
+    public void ReportFailure()
+    {
+        lock (_lock)
+        {
+            if (++_failures >= FailuresToOpen) _openUntil = _time.GetUtcNow().Add(OpenTime);
+        }
+    }
+}
+
+/// <summary>
+/// Cliente HTTP de la API externa Radio Browser (https://api.radio-browser.info).
+/// Prueba varios servidores espejo (empezando por el último que funcionó), con un tiempo máximo
+/// por servidor, y no insiste si Radio Browser está caído (ver <see cref="RadioBrowserHealth"/>).
+/// </summary>
+public class RadioBrowserClient(
+    HttpClient http,
+    IOptions<RadioBrowserOptions> options,
+    RadioBrowserHealth health,
+    ILogger<RadioBrowserClient> logger) : IRadioBrowserClient
+{
+    private static readonly TimeSpan PerServerTimeout = TimeSpan.FromSeconds(5);
     private readonly RadioBrowserOptions _opt = options.Value;
 
     public async Task<List<RadioBrowserStation>> SearchAsync(string? name, string? tag, string? countryCode, int limit, CancellationToken ct = default)
@@ -79,16 +148,26 @@ public class RadioBrowserClient(HttpClient http, IOptions<RadioBrowserOptions> o
 
     private async Task<List<RadioBrowserStation>> GetAsync(string path, CancellationToken ct)
     {
+        if (health.IsOpen)
+            throw new RadioBrowserException("Radio Browser no está disponible ahora mismo.");
+
+        IReadOnlyList<string> servers = _opt.Servers.Count > 0 ? _opt.Servers : RadioBrowserOptions.DefaultServers;
         Exception? last = null;
 
-        foreach (var server in _opt.Servers)
+        for (var i = 0; i < servers.Count; i++)
         {
+            var index = (health.PreferredServer + i) % servers.Count;
+            var server = servers[index];
             try
             {
-                var result = await http.GetFromJsonAsync<List<RadioBrowserStation>>(server.TrimEnd('/') + path, ct);
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                timeout.CancelAfter(PerServerTimeout);
+                var result = await http.GetFromJsonAsync<List<RadioBrowserStation>>(server.TrimEnd('/') + path, timeout.Token);
+                health.ReportSuccess(index);
                 return result ?? new List<RadioBrowserStation>();
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException
+                                           or System.Text.Json.JsonException)
             {
                 if (ct.IsCancellationRequested) throw;
                 last = ex;
@@ -96,6 +175,7 @@ public class RadioBrowserClient(HttpClient http, IOptions<RadioBrowserOptions> o
             }
         }
 
+        health.ReportFailure();
         throw new RadioBrowserException("No se pudo obtener el catálogo de emisoras de Radio Browser.", last);
     }
 }

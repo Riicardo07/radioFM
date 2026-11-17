@@ -24,7 +24,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         {
             ["Database:Provider"] = "Sqlite",
             ["ConnectionStrings:Default"] = $"Data Source={_dbPath}",
-            ["Jwt:Key"] = "clave-de-pruebas-solo-para-tests-0123456789-abcdefghij"
+            ["Jwt:Key"] = "clave-de-pruebas-solo-para-tests-0123456789-abcdefghij",
+            ["Discovery:Enabled"] = "false",
+            ["Catalog:CacheDirectory"] = Path.Combine(Path.GetTempPath(), "rfd-test-cache-" + Guid.NewGuid().ToString("N"))
         }));
     }
 
@@ -68,6 +70,7 @@ public class SecurityIntegrationTests : IDisposable
     [InlineData("/api/spotify-stations")]
     [InlineData("/api/youtube-stations")]
     [InlineData("/api/auth/me")]
+    [InlineData("/api/auth/activity")]
     [InlineData("/api/stations/nowplaying?url=https://example.com/stream")]
     [InlineData("/api/stations/nearby")]
     public async Task Los_datos_privados_exigen_token(string url)
@@ -194,6 +197,46 @@ public class SecurityIntegrationTests : IDisposable
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.DoesNotContain("StackTrace", body, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("   at ", body);
+    }
+
+    [Fact]
+    public async Task La_actividad_de_la_cuenta_registra_inicios_y_fallos()
+    {
+        var ana = await RegisterAsync();
+        using (await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest("ana@mail.com", "MalaClave1"))) { }
+        using (await _client.PostAsJsonAsync("/api/auth/login", new LoginRequest("ana@mail.com", Pass))) { }
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/activity");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", ana.Token);
+        request.Headers.UserAgent.ParseAdd("RadioFreeDAM-Tests/1.0");
+        using var response = await _client.SendAsync(request);
+        var events = await response.Content.ReadFromJsonAsync<List<SecurityEventDto>>();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(new[] { "login", "login_failed", "register" }, events!.Select(e => e.Type));
+        Assert.True(events![1].IsWarning);
+    }
+
+    [Fact]
+    public async Task La_actividad_de_otro_usuario_no_es_visible()
+    {
+        await RegisterAsync("ana@mail.com");
+        var luis = await RegisterAsync("luis@mail.com");
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/auth/activity");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", luis.Token);
+        using var response = await _client.SendAsync(request);
+        var events = await response.Content.ReadFromJsonAsync<List<SecurityEventDto>>();
+
+        Assert.Equal("register", Assert.Single(events!).Type);
+    }
+
+    [Fact]
+    public async Task El_estado_del_servidor_incluye_el_del_catalogo()
+    {
+        var body = await _client.GetStringAsync("/api/health");
+
+        Assert.Contains("\"catalog\":\"ok\"", body);
     }
 
     private static string Base64UrlEncode(byte[] bytes) =>

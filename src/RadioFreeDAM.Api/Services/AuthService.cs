@@ -15,6 +15,7 @@ public interface IAuthService
     Task<ServiceResult<AuthResponse>> ChangePasswordAsync(int userId, ChangePasswordRequest request, CancellationToken ct = default);
     Task<ServiceResult<bool>> LogoutEverywhereAsync(int userId, CancellationToken ct = default);
     Task<ServiceResult<bool>> DeleteAccountAsync(int userId, DeleteAccountRequest request, CancellationToken ct = default);
+    Task<ServiceResult<List<SecurityEventDto>>> GetActivityAsync(int userId, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -30,7 +31,8 @@ public class AuthService(
     ITokenService tokens,
     IPasswordHasher<User> hasher,
     LoginThrottle throttle,
-    ILogger<AuthService> logger) : IAuthService
+    ILogger<AuthService> logger,
+    ISecurityEventLog? events = null) : IAuthService
 {
     private const string BadCredentials = "Correo o contraseña incorrectos.";
 
@@ -69,6 +71,7 @@ public class AuthService(
         }
 
         logger.LogInformation("Usuario registrado: {Email}", Mask(email));
+        await RecordAsync(user.Id, SecurityEventTypes.Register, ct);
         return ServiceResult<AuthResponse>.Ok(BuildResponse(user, tokenVersion: 0));
     }
 
@@ -93,10 +96,16 @@ public class AuthService(
         {
             throttle.RegisterFailure(email);
             logger.LogWarning("Inicio de sesión fallido para {Email}", Mask(email));
+            if (user is not null)
+            {
+                // El dueño de la cuenta verá en "Cuenta y seguridad" que alguien lo ha intentado.
+                await RecordAsync(user.Id, throttle.IsLocked(email) ? SecurityEventTypes.Lockout : SecurityEventTypes.LoginFailed, ct);
+            }
             return Fail(ServiceError.Unauthorized, BadCredentials);
         }
 
         throttle.Reset(email);
+        await RecordAsync(user.Id, SecurityEventTypes.Login, ct);
 
         // Si el algoritmo de hash se ha actualizado, guardamos la contraseña con el nuevo.
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
@@ -136,6 +145,7 @@ public class AuthService(
         // Todas las sesiones abiertas (otros dispositivos, un token robado...) dejan de valer.
         var version = await users.IncrementTokenVersionAsync(userId, ct);
         logger.LogInformation("Contraseña cambiada para el usuario {UserId}", userId);
+        await RecordAsync(userId, SecurityEventTypes.PasswordChanged, ct);
         return ServiceResult<AuthResponse>.Ok(BuildResponse(user, version));
     }
 
@@ -146,6 +156,7 @@ public class AuthService(
 
         await users.IncrementTokenVersionAsync(userId, ct);
         logger.LogInformation("Sesiones revocadas para el usuario {UserId}", userId);
+        await RecordAsync(userId, SecurityEventTypes.LogoutAll, ct);
         return ServiceResult<bool>.Ok(true);
     }
 
@@ -164,6 +175,17 @@ public class AuthService(
         logger.LogInformation("Cuenta eliminada: usuario {UserId}", userId);
         return ServiceResult<bool>.Ok(true);
     }
+
+    /// <summary>Actividad de seguridad de la cuenta (últimos 20 eventos).</summary>
+    public async Task<ServiceResult<List<SecurityEventDto>>> GetActivityAsync(int userId, CancellationToken ct = default)
+    {
+        if (await users.GetByIdAsync(userId, ct) is null)
+            return ServiceResult<List<SecurityEventDto>>.Fail(ServiceError.Unauthorized, "La sesión ya no es válida.");
+        return ServiceResult<List<SecurityEventDto>>.Ok(events is null ? new() : await events.GetRecentAsync(userId, ct));
+    }
+
+    private Task RecordAsync(int userId, string type, CancellationToken ct) =>
+        events?.RecordAsync(userId, type, ct) ?? Task.CompletedTask;
 
     private AuthResponse BuildResponse(User user, int tokenVersion)
     {

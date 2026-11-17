@@ -8,10 +8,19 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Emisoras de reserva para cuando Radio Browser no responde (la app usa el mismo archivo). -->
+    <Content Remove="Data\Seed\stations.json" />
+    <EmbeddedResource Include="Data\Seed\stations.json" />
+    <!-- Copias del catálogo que guarda la API en tiempo de ejecución: no forman parte del proyecto. -->
+    <Content Remove="cache\**" />
+    <None Remove="cache\**" />
   </ItemGroup>
 
 </Project>

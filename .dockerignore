@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/*.db
+**/appsettings.Local.json
+**/cache/
+logs/
+dist/
+.git/

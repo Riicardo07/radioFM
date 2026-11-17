@@ -1,4 +1,7 @@
 using System.Net;
+using System.Text;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using RadioFreeDAM.Api.Services;
 
 namespace RadioFreeDAM.Api.Tests;
@@ -71,5 +74,76 @@ public class SecurityRulesTests
     public void Contrasenas_invalidas(string password)
     {
         Assert.NotNull(PasswordPolicy.Validate(password));
+    }
+
+    // ---------- Descubrimiento en la red local ----------
+
+    private static LanDiscoveryService Discovery() =>
+        new(Options.Create(new DiscoveryOptions()), NullLogger<LanDiscoveryService>.Instance);
+
+    private static byte[] Ask => Encoding.ASCII.GetBytes(DiscoveryProtocol.Request);
+
+    [Fact]
+    public void El_descubrimiento_contesta_solo_a_la_red_local()
+    {
+        var discovery = Discovery();
+
+        Assert.True(discovery.ShouldAnswer(IPAddress.Parse("192.168.1.20"), Ask));
+        Assert.False(discovery.ShouldAnswer(IPAddress.Parse("8.8.8.8"), Ask));
+    }
+
+    [Theory]
+    [InlineData("HOLA")]
+    [InlineData("RADIOFREEDAM_DISCOVER_V2")]
+    [InlineData("")]
+    public void El_descubrimiento_ignora_mensajes_desconocidos(string message)
+    {
+        Assert.False(Discovery().ShouldAnswer(IPAddress.Parse("192.168.1.20"), Encoding.ASCII.GetBytes(message)));
+    }
+
+    [Fact]
+    public void El_descubrimiento_ignora_mensajes_grandes()
+    {
+        var big = Encoding.ASCII.GetBytes(DiscoveryProtocol.Request + new string(' ', 100));
+        Assert.False(Discovery().ShouldAnswer(IPAddress.Parse("192.168.1.20"), big));
+    }
+
+    [Fact]
+    public void El_descubrimiento_limita_las_respuestas_por_ip()
+    {
+        var discovery = Discovery();
+        var ip = IPAddress.Parse("10.0.0.7");
+        var answered = Enumerable.Range(0, 20).Count(_ => discovery.ShouldAnswer(ip, Ask));
+
+        Assert.Equal(5, answered);
+        Assert.True(discovery.ShouldAnswer(IPAddress.Parse("10.0.0.8"), Ask)); // otra IP no se ve afectada
+    }
+
+    [Fact]
+    public void La_respuesta_del_descubrimiento_solo_anuncia_el_puerto()
+    {
+        var json = Encoding.UTF8.GetString(DiscoveryProtocol.BuildResponse(5080));
+
+        Assert.Equal("{\"service\":\"RadioFreeDAM.Api\",\"version\":1,\"scheme\":\"http\",\"port\":5080}", json);
+    }
+
+    // ---------- Actividad de la cuenta: datos mínimos ----------
+
+    [Theory]
+    [InlineData("192.168.1.37", "192.168.1.x")]
+    [InlineData("::ffff:83.45.10.200", "83.45.10.x")]
+    [InlineData("2a02:9130:1:2::5", "2a02:9130:1::/48")]
+    [InlineData("127.0.0.1", "este equipo")]
+    public void La_ip_se_guarda_recortada(string ip, string expected)
+    {
+        Assert.Equal(expected, SecurityEventLog.MaskIp(IPAddress.Parse(ip)));
+    }
+
+    [Fact]
+    public void El_dispositivo_se_limpia_y_se_recorta()
+    {
+        Assert.Equal("Mozilla/5.0 test", SecurityEventLog.CleanDevice("Mozilla/5.0\u0000\n test"));
+        Assert.Equal(120, SecurityEventLog.CleanDevice(new string('a', 500))!.Length);
+        Assert.Null(SecurityEventLog.CleanDevice("   "));
     }
 }

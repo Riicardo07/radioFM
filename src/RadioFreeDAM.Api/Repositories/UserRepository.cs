@@ -80,6 +80,7 @@ public class UserRepository(AppDbContext db) : IUserRepository
         await db.YouTubeStations.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
         await db.PlayHistory.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
         await db.UserSecurity.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
+        await db.SecurityEvents.Where(x => x.UserId == userId).ExecuteDeleteAsync(ct);
 
         await db.Users.Where(u => u.Id == userId).ExecuteDeleteAsync(ct);
         await tx.CommitAsync(ct);

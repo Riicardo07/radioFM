@@ -13,11 +13,16 @@ public interface IStationService
 /// <summary>
 /// Obtiene el catálogo de Radio Browser y lo ADAPTA a nuestro formato (StationDto):
 /// elige la URL de streaming buena, quita duplicados y emisoras sin audio, y cachea unos minutos.
+/// Si Radio Browser se cae, la app sigue teniendo emisoras:
+///   1) última copia buena guardada en disco (<see cref="CatalogSnapshotStore"/>),
+///   2) emisoras de reserva incluidas en la API (<see cref="SeedCatalog"/>).
 /// </summary>
 public class StationService(
     IRadioBrowserClient radioBrowser,
     IMemoryCache cache,
-    IOptions<RadioBrowserOptions> options) : IStationService
+    IOptions<RadioBrowserOptions> options,
+    CatalogSnapshotStore snapshots,
+    ILogger<StationService> logger) : IStationService
 {
     private const int MaxLimit = 150;
 
@@ -79,11 +84,31 @@ public class StationService(
                 .ToList();
 
             cache.SetLimited(cacheKey, stations, TimeSpan.FromMinutes(options.Value.CacheMinutes));
+            snapshots.Save(cacheKey, stations);
             return ServiceResult<List<StationDto>>.Ok(stations);
         }
         catch (RadioBrowserException ex)
         {
-            return ServiceResult<List<StationDto>>.Fail(ServiceError.External, ex.Message);
+            var fallback = snapshots.Load(cacheKey);
+            var source = "copia guardada";
+            if (fallback is null || fallback.Count == 0)
+            {
+                fallback = SeedCatalog.Search(search, entry.Tags, take);
+                // Género sin emisoras de reserva: mejor enseñar las de reserva que una pantalla vacía.
+                if (fallback.Count == 0 && string.IsNullOrWhiteSpace(search)) fallback = SeedCatalog.Search(null, [], take);
+                source = "emisoras de reserva";
+            }
+
+            if (fallback.Count == 0 && !string.IsNullOrWhiteSpace(search))
+                return ServiceResult<List<StationDto>>.Ok(fallback); // búsqueda sin resultados, no es un error
+
+            if (fallback.Count == 0)
+                return ServiceResult<List<StationDto>>.Fail(ServiceError.External, ex.Message);
+
+            logger.LogWarning("Radio Browser no disponible: se sirven {Source} ({Count} emisoras)", source, fallback.Count);
+            // Caché corta: en cuanto Radio Browser vuelva, se recupera el catálogo real.
+            cache.SetLimited(cacheKey, fallback, TimeSpan.FromSeconds(30));
+            return ServiceResult<List<StationDto>>.Ok(fallback);
         }
     }
 

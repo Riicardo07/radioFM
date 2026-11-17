@@ -1,0 +1,280 @@
+{
+  "description": "Emisoras de reserva: se usan solo si Radio Browser no responde y no hay nada guardado en caché. Todas son emisiones públicas y gratuitas.",
+  "stations": [
+    {
+      "id": "reserva-somafm-fluid",
+      "name": "SomaFM Fluid",
+      "streamUrl": "https://ice1.somafm.com/fluid-128-mp3",
+      "faviconUrl": "https://somafm.com/img/fluid120.png",
+      "tags": "hip hop,instrumental hip hop,lofi,chillout,soul",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/fluid/"
+    },
+    {
+      "id": "reserva-somafm-groovesalad",
+      "name": "SomaFM Groove Salad",
+      "streamUrl": "https://ice1.somafm.com/groovesalad-128-mp3",
+      "faviconUrl": "https://somafm.com/img/groovesalad120.png",
+      "tags": "chillout,ambient,downtempo,electronic,lofi",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/groovesalad/"
+    },
+    {
+      "id": "reserva-somafm-lush",
+      "name": "SomaFM Lush",
+      "streamUrl": "https://ice1.somafm.com/lush-128-mp3",
+      "faviconUrl": "https://somafm.com/img/lush120.png",
+      "tags": "chillout,electronic,pop,female vocals",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/lush/"
+    },
+    {
+      "id": "reserva-somafm-beatblender",
+      "name": "SomaFM Beat Blender",
+      "streamUrl": "https://ice1.somafm.com/beatblender-128-mp3",
+      "faviconUrl": "https://somafm.com/img/beatblender120.png",
+      "tags": "electronic,dance,house,chillout",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/beatblender/"
+    },
+    {
+      "id": "reserva-somafm-defcon",
+      "name": "SomaFM DEF CON Radio",
+      "streamUrl": "https://ice1.somafm.com/defcon-128-mp3",
+      "faviconUrl": "https://somafm.com/img/defcon120.png",
+      "tags": "electronic,dance,techno",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/defcon/"
+    },
+    {
+      "id": "reserva-somafm-thetrip",
+      "name": "SomaFM The Trip",
+      "streamUrl": "https://ice1.somafm.com/thetrip-128-mp3",
+      "faviconUrl": "https://somafm.com/img/thetrip120.png",
+      "tags": "electronic,dance,trance,house",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/thetrip/"
+    },
+    {
+      "id": "reserva-somafm-dubstep",
+      "name": "SomaFM Dubstep Beyond",
+      "streamUrl": "https://ice1.somafm.com/dubstep-128-mp3",
+      "faviconUrl": "https://somafm.com/img/dubstep120.png",
+      "tags": "electronic,dubstep,bass",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/dubstep/"
+    },
+    {
+      "id": "reserva-somafm-poptron",
+      "name": "SomaFM PopTron",
+      "streamUrl": "https://ice1.somafm.com/poptron-128-mp3",
+      "faviconUrl": "https://somafm.com/img/poptron120.png",
+      "tags": "pop,electropop,indie",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/poptron/"
+    },
+    {
+      "id": "reserva-somafm-indiepop",
+      "name": "SomaFM Indie Pop Rocks!",
+      "streamUrl": "https://ice1.somafm.com/indiepop-128-mp3",
+      "faviconUrl": "https://somafm.com/img/indiepop120.png",
+      "tags": "pop,indie,rock",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/indiepop/"
+    },
+    {
+      "id": "reserva-somafm-u80s",
+      "name": "SomaFM Underground 80s",
+      "streamUrl": "https://ice1.somafm.com/u80s-128-mp3",
+      "faviconUrl": "https://somafm.com/img/u80s120.png",
+      "tags": "pop,80s,new wave,rock",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/u80s/"
+    },
+    {
+      "id": "reserva-somafm-metal",
+      "name": "SomaFM Metal Detector",
+      "streamUrl": "https://ice1.somafm.com/metal-128-mp3",
+      "faviconUrl": "https://somafm.com/img/metal120.png",
+      "tags": "rock,metal",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/metal/"
+    },
+    {
+      "id": "reserva-somafm-secretagent",
+      "name": "SomaFM Secret Agent",
+      "streamUrl": "https://ice1.somafm.com/secretagent-128-mp3",
+      "faviconUrl": "https://somafm.com/img/secretagent120.png",
+      "tags": "jazz,lounge,downtempo",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/secretagent/"
+    },
+    {
+      "id": "reserva-somafm-sonicuniverse",
+      "name": "SomaFM Sonic Universe",
+      "streamUrl": "https://ice1.somafm.com/sonicuniverse-128-mp3",
+      "faviconUrl": "https://somafm.com/img/sonicuniverse120.png",
+      "tags": "jazz,nu jazz",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/sonicuniverse/"
+    },
+    {
+      "id": "reserva-somafm-7soul",
+      "name": "SomaFM Seven Inch Soul",
+      "streamUrl": "https://ice1.somafm.com/7soul-128-mp3",
+      "faviconUrl": "https://somafm.com/img/7soul120.png",
+      "tags": "soul,funk,hip hop,oldies",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/7soul/"
+    },
+    {
+      "id": "reserva-somafm-reggae",
+      "name": "SomaFM Heavyweight Reggae",
+      "streamUrl": "https://ice1.somafm.com/reggae-128-mp3",
+      "faviconUrl": "https://somafm.com/img/reggae120.png",
+      "tags": "reggae,latin,dancehall",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://somafm.com/reggae/"
+    },
+    {
+      "id": "reserva-181fm-beat",
+      "name": "181.FM The Beat (Hip-Hop & R&B)",
+      "streamUrl": "http://listen.181fm.com/181-beat_128k.mp3",
+      "faviconUrl": null,
+      "tags": "hip hop,rap,rnb,urbano",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://181.fm/"
+    },
+    {
+      "id": "reserva-181fm-oldschool",
+      "name": "181.FM Old School Hip-Hop",
+      "streamUrl": "http://listen.181fm.com/181-oldschool_128k.mp3",
+      "faviconUrl": null,
+      "tags": "hip hop,rap,old school",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://181.fm/"
+    },
+    {
+      "id": "reserva-181fm-power",
+      "name": "181.FM Power 181 (Top 40)",
+      "streamUrl": "http://listen.181fm.com/181-power_128k.mp3",
+      "faviconUrl": null,
+      "tags": "pop,top 40,dance,hip hop",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://181.fm/"
+    },
+    {
+      "id": "reserva-radioparadise",
+      "name": "Radio Paradise",
+      "streamUrl": "https://stream.radioparadise.com/mp3-128",
+      "faviconUrl": null,
+      "tags": "rock,eclectic,pop,indie",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://radioparadise.com/"
+    },
+    {
+      "id": "reserva-radioparadise-mellow",
+      "name": "Radio Paradise Mellow",
+      "streamUrl": "https://stream.radioparadise.com/mellow-128",
+      "faviconUrl": null,
+      "tags": "chillout,pop,acoustic",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://radioparadise.com/"
+    },
+    {
+      "id": "reserva-radioparadise-rock",
+      "name": "Radio Paradise Rock",
+      "streamUrl": "https://stream.radioparadise.com/rock-128",
+      "faviconUrl": null,
+      "tags": "rock,classic rock,indie",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://radioparadise.com/"
+    },
+    {
+      "id": "reserva-swiss-jazz",
+      "name": "Radio Swiss Jazz",
+      "streamUrl": "https://stream.srg-ssr.ch/m/rsj/mp3_128",
+      "faviconUrl": null,
+      "tags": "jazz,smooth jazz",
+      "country": "Switzerland",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.radioswissjazz.ch/"
+    },
+    {
+      "id": "reserva-swiss-pop",
+      "name": "Radio Swiss Pop",
+      "streamUrl": "https://stream.srg-ssr.ch/m/rsp/mp3_128",
+      "faviconUrl": null,
+      "tags": "pop,soft pop",
+      "country": "Switzerland",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.radioswisspop.ch/"
+    },
+    {
+      "id": "reserva-npr",
+      "name": "NPR Program Stream",
+      "streamUrl": "https://npr-ice.streamguys1.com/live.mp3",
+      "faviconUrl": null,
+      "tags": "news,talk",
+      "country": "The United States Of America",
+      "codec": "MP3",
+      "bitrate": 128,
+      "homepage": "https://www.npr.org/"
+    },
+    {
+      "id": "reserva-bbc-world",
+      "name": "BBC World Service",
+      "streamUrl": "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+      "faviconUrl": null,
+      "tags": "news,talk,world",
+      "country": "The United Kingdom Of Great Britain And Northern Ireland",
+      "codec": "MP3",
+      "bitrate": 56,
+      "homepage": "https://www.bbc.co.uk/worldserviceradio"
+    }
+  ]
+}

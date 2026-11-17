@@ -109,3 +109,6 @@ public record HistoryEntryDto(
 
 // ---- Errores ----
 public record ErrorResponse(string Message);
+
+/// <summary>Una entrada de la actividad de seguridad de la cuenta.</summary>
+public record SecurityEventDto(string Type, string Description, bool IsWarning, DateTime CreatedAt, string? Device, string? Ip);
