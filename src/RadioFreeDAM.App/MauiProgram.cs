@@ -121,7 +121,7 @@ public static class MauiProgram
                 settings.IsPasswordAutosaveEnabled = false;
                 // Ventanas emergentes: las de Spotify/YouTube (p. ej. iniciar sesión) se abren en el mismo
                 // reproductor; cualquier otra web, en el navegador del sistema.
-                web.CoreWebView2.NewWindowRequested += (_, e) =>
+                web.CoreWebView2.NewWindowRequested += (sender, e) =>
                 {
                     e.Handled = true;
                     if (Helpers.WebNavigationGuard.IsAllowedInApp(e.Uri)) web.CoreWebView2.Navigate(e.Uri);

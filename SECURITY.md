@@ -55,6 +55,11 @@ La API se conecta a direcciones que vienen del usuario (stream de una emisora, l
 
 ## App
 
+- **Copia local cifrada** (modo sin conexión): AES-256 + HMAC-SHA256 con una clave aleatoria guardada en el almacén seguro del sistema (Keystore, Keychain, DPAPI). Si alguien modifica un archivo, la firma no cuadra y se descarta. Cada usuario tiene su carpeta y se borra al cerrar sesión.
+- **Actividad de la cuenta**: en *Cuenta y seguridad* se ven los últimos inicios de sesión, intentos fallidos y cambios, con el dispositivo y la IP recortada (`192.168.1.x`). Un aviso rojo alerta si ha habido intentos fallidos esa semana.
+- **Descubrimiento del servidor** en la red local: la API solo contesta a IPs privadas, a un mensaje exacto de 64 bytes como máximo, con un límite de 5 respuestas cada 10 s por IP y anunciando solo el puerto. La app solo acepta respuestas de IPs privadas.
+- **Navegador interno endurecido**: sin acceso a archivos del dispositivo, sin ventanas emergentes fuera de Spotify/YouTube, sin geolocalización, sin herramientas de desarrollo ni autorrelleno de contraseñas (Windows).
+- **Mac**: app aislada (sandbox) que solo puede usar la red y la ubicación. **iOS**: solo se permite `http://` para el audio de las emisoras y la red local.
 - El navegador interno (WebView) solo carga dominios de Spotify, YouTube y sus inicios de sesión; cualquier otro enlace se abre en el navegador del sistema y los esquemas peligrosos se bloquean (`WebNavigationGuard`).
 - «Abrir web de la emisora» solo abre enlaces `http`/`https`.
 - Pantalla **Cuenta y seguridad**: cambiar la contraseña, cerrar sesión en todos los dispositivos y borrar la cuenta (requisito de Google Play).
@@ -65,10 +70,12 @@ La API se conecta a direcciones que vienen del usuario (stream de una emisora, l
 - Auditoría de NuGet activada para dependencias directas y transitivas (`Directory.Build.props`).
 - GitHub Actions falla si algún paquete tiene una vulnerabilidad conocida.
 - Dependabot propone las actualizaciones de seguridad cada semana.
+- **Escáner de secretos** (gitleaks) sobre todo el historial de git en cada push: si alguien sube una clave o contraseña, el CI falla.
+- La imagen **Docker** de la API se ejecuta con un usuario sin privilegios.
 
 ## Tests de seguridad
 
-`tests/RadioFreeDAM.Api.Tests` incluye pruebas de: política de contraseñas, bloqueo de cuenta, revocación de tokens (cambio de contraseña, cerrar sesión en todos, cuenta borrada), token manipulado y `alg: none`, IDOR entre usuarios, cabeceras de seguridad, límite de peticiones, errores sin detalles internos, IPs internas y URLs no permitidas.
+`tests/RadioFreeDAM.Api.Tests` incluye pruebas de: política de contraseñas, bloqueo de cuenta, revocación de tokens (cambio de contraseña, cerrar sesión en todos, cuenta borrada), token manipulado y `alg: none`, IDOR entre usuarios, cabeceras de seguridad, límite de peticiones, errores sin detalles internos, IPs internas y URLs no permitidas, actividad de la cuenta (registro y aislamiento entre usuarios), IP recortada, descubrimiento solo en red local con límite, y catálogo de reserva cuando Radio Browser se cae.
 
 ## Limitaciones conocidas
 

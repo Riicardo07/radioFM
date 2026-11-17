@@ -201,6 +201,17 @@ Era un fallo de .NET MAUI en Windows: si se cierra una pantalla con WebView mien
 
 ---
 
+**¿Y si se cae la API o Radio Browser?**
+La app no depende de ninguna. Si cae Radio Browser, la API sirve la última copia guardada en disco o las 25 emisoras de reserva (`SeedCatalog`), y un *cortacircuitos* (`RadioBrowserHealth`) deja de insistir 30 s para responder al momento. Si cae nuestra API, la app usa su copia local cifrada (`LocalStore`), consulta Radio Browser directamente (`RadioBrowserDirect`) o usa las emisoras de reserva incluidas (`BundledCatalog`). Las favoritas y escuchas hechas sin conexión van a una cola (`OfflineQueue`) que `SyncService` envía al volver. Y sin cuenta se puede entrar en **modo invitado**.
+
+**¿Cómo funciona en un móvil real sin escribir la IP?**
+`ServerLocator` prueba la dirección guardada, `localhost`/`10.0.2.2` y manda un broadcast UDP a la Wi-Fi; `LanDiscoveryService` en la API contesta con su puerto, solo a IPs privadas y con límite de respuestas.
+
+**¿Por qué ahora Spotify y YouTube van fluidos?**
+Antes el WebView estaba dentro de un `ScrollView`: el sistema recalculaba la página entera en cada fotograma del vídeo. Ahora ocupa su propia fila del `Grid`, con aceleración por GPU, y el script compila en Release (AOT en Android), que es varias veces más rápido que Debug.
+
+---
+
 ## 8. Limitaciones conocidas (dilo tú antes que te lo pregunten)
 
 - **La API corre en local.** Para publicarla en la Play Store habría que desplegarla con HTTPS (Azure, Railway…) y usar PostgreSQL remoto.
@@ -210,6 +221,8 @@ Era un fallo de .NET MAUI en Windows: si se cierra una pantalla con WebView mien
 - Los tests cubren la API; la interfaz se ha probado a mano en Windows.
 - **Android permite `http://`** (`usesCleartextTraffic`) porque muchas radios solo emiten así; los datos de la cuenta solo viajan sin cifrar dentro de la red local.
 - **El límite de intentos vive en memoria**: con varias instancias de la API se pasaría a Redis.
+- **iPhone/iPad/Mac** están preparados (reproductor AVPlayer, Info.plist, sandbox) pero solo se pueden compilar y probar desde un Mac.
+- **Las emisoras de reserva** son 25 emisiones públicas conocidas (SomaFM, Radio Paradise, 181.FM, SRG, NPR, BBC); alguna podría cambiar de dirección con el tiempo.
 
 Reconocer las limitaciones y saber cómo se resolverían suma puntos.
 

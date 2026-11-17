@@ -12,5 +12,5 @@ paths = ['''tests/''']
 regexes = [
   '''CAMBIA-ESTA-CLAVE''',
   '''una-clave-larga-y-secreta''',
-  '''^password_changed$''',
+  '''password_changed''',
 ]

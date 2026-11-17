@@ -80,28 +80,44 @@ La primera vez crea `radiofreedam.db` con las tablas `users` y `favorites`.
 
 En Visual Studio: clic derecho en la solución → **Configurar proyectos de inicio** → *Varios proyectos de inicio* → API y App en «Iniciar».
 
-### 3.2 App
+### 3.2 App: en cualquier dispositivo
 
-Abre `RadioFreeDAM.sln`, elige **RadioFreeDAM.App** y el destino (Windows Machine o emulador Android) y ejecuta.
+La forma más fácil es `scripts\compilar-y-ejecutar.bat` (doble clic). Compila en **Release** (mucho más fluido que Debug), arranca la API y deja en `dist\`:
 
-La app usa por defecto:
-| Dónde se ejecuta | Dirección de la API |
+| Dispositivo | Qué usar |
 |---|---|
-| Windows | `http://localhost:5080` |
-| Emulador Android | `http://10.0.2.2:5080` |
-| Móvil Android real | `http://<IP de tu PC>:5080` → ponla en **Ajustes del servidor** |
+| **PC con Windows 10/11** (cualquiera, sin instalar nada) | `dist\windows\RadioFreeDAM.App.exe` |
+| **Móvil Android físico** | `dist\android\RadioFreeDAM.apk` (cópialo al móvil y ábrelo, o conéctalo por USB y el script lo instala) |
+| **Emulador Android** | El script lo instala solo si el emulador está abierto (`adb`) |
+| **iPhone, iPad y Mac** | Desde un Mac: `dotnet build -f net10.0-ios` / `-f net10.0-maccatalyst` (Apple solo permite compilar en Mac) |
+
+**La app encuentra el servidor sola**: prueba la dirección guardada, después `localhost` (PC/Mac) o `10.0.2.2` (emulador) y, en un móvil real, pregunta a la red Wi-Fi (la API contesta por UDP 5081). También se puede pulsar **Ajustes → Buscar automáticamente** o escribir la dirección a mano.
 
 ### 3.3 Probar con un móvil real
 
 1. Móvil y PC en la **misma Wi-Fi**.
-2. En el PC: `ipconfig` → apunta la *Dirección IPv4* (p. ej. `192.168.1.40`).
-3. Abre el puerto en el firewall de Windows (PowerShell como administrador):
-   ```powershell
-   New-NetFirewallRule -DisplayName "RadioFreeDAM API" -Direction Inbound -Protocol TCP -LocalPort 5080 -Action Allow
-   ```
-4. En la app: **⚙ Ajustes del servidor** → `http://192.168.1.40:5080` → *Probar conexión* → *Guardar*.
+2. Ejecuta el script **como administrador** una vez: abre los puertos 5080 (API) y 5081 (descubrimiento) del cortafuegos, **solo para redes privadas**.
+3. Abre la app: encuentra el PC sola. Si no, **⚙ Ajustes → Buscar automáticamente**.
 
-### 3.4 Base de datos remota (opcional)
+### 3.4 Sin conexión: la app no depende de las APIs
+
+| Si se cae… | La app sigue funcionando con… |
+|---|---|
+| **Radio Browser** | La API sirve la última copia buena del catálogo (guardada en disco) y, si no hay, 25 emisoras de reserva incluidas. Un *cortacircuitos* deja de insistir 30 s para responder al momento. |
+| **Nuestra API** | La app usa su copia local cifrada (catálogo, favoritas, historial, playlists), consulta Radio Browser directamente y, como último recurso, las emisoras de reserva incluidas en la app. |
+| **Todo internet salvo la emisora** | Las favoritas y las escuchas se guardan en el móvil y se envían solas cuando vuelve el servidor. |
+| **No tengo cuenta / el servidor no está** | **Escuchar sin cuenta** (modo invitado): todo se guarda solo en el dispositivo. |
+
+Un aviso en Inicio indica de dónde salen los datos y permite reintentar.
+
+### 3.5 Base de datos remota y Docker (opcional)
+
+La API se puede desplegar en cualquier servidor con Docker (se ejecuta sin root):
+```bash
+docker build -t radiofreedam-api -f src/RadioFreeDAM.Api/Dockerfile .
+docker run -p 5080:5080 -e Jwt__Key="<clave aleatoria de 64 caracteres>" -v radiofreedam:/data radiofreedam-api
+```
+
 
 Por defecto se usa SQLite (persiste en disco tras reiniciar la API). Para usar un PostgreSQL en la nube, crea `src/RadioFreeDAM.Api/appsettings.Local.json` (está en `.gitignore`, no se sube):
 
