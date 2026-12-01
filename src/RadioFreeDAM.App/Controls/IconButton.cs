@@ -40,14 +40,38 @@ public class IconButton : ContentView
         VerticalOptions = LayoutOptions.Center
     };
 
+#if WINDOWS
+    // En Windows un toque dentro de una fila que ya tiene su propio TapGestureRecognizer
+    // (por ejemplo el corazón de una emisora) no llegaba a este control. Un botón nativo
+    // transparente por encima recibe siempre el clic y no deja que la fila lo capture.
+    private readonly Button _hit = new()
+    {
+        BackgroundColor = Colors.Transparent,
+        BorderWidth = 0,
+        Padding = 0,
+        Text = string.Empty,
+        MinimumWidthRequest = 0,
+        MinimumHeightRequest = 0
+    };
+#endif
+
     public IconButton()
     {
         _circle.Content = _icon;
+#if WINDOWS
+        _circle.InputTransparent = true;
+        _hit.Clicked += (_, _) => OnTapped(this, null);
+        var layer = new Grid();
+        layer.Add(_circle);
+        layer.Add(_hit);
+        Content = layer;
+#else
         Content = _circle;
 
         var tap = new TapGestureRecognizer();
         tap.Tapped += OnTapped;
         GestureRecognizers.Add(tap);
+#endif
 
         SemanticProperties.SetHint(this, "Botón");
         UpdateVisual();
@@ -77,9 +101,14 @@ public class IconButton : ContentView
         // Área táctil cómoda aunque el círculo sea pequeño.
         WidthRequest = Math.Max(d, 44);
         HeightRequest = Math.Max(d, 44);
+#if WINDOWS
+        _hit.WidthRequest = WidthRequest;
+        _hit.HeightRequest = HeightRequest;
+        _hit.CornerRadius = (int)(WidthRequest / 2);
+#endif
     }
 
-    private async void OnTapped(object? sender, TappedEventArgs e)
+    private async void OnTapped(object? sender, TappedEventArgs? e)
     {
         if (!IsEnabled) return;
         if (Command?.CanExecute(CommandParameter) == true)

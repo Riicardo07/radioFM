@@ -18,6 +18,7 @@ dotnet workload list > logs\02-workloads.txt 2>&1
 
 REM Si quedo abierta la API de una ejecucion anterior, se cierra (si no, no se puede recompilar).
 taskkill /f /t /fi "WINDOWTITLE eq RadioFreeDAM API*" >nul 2>&1
+for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":5080 .*LISTENING"') do taskkill /f /pid %%p >nul 2>&1
 del /q src\RadioFreeDAM.Api\api-arranque.log >nul 2>&1
 
 echo [2/9] Compilando la API...
@@ -52,7 +53,11 @@ if errorlevel 1 (
 echo [5/9] Arrancando la API en http://localhost:5080 ...
 start "RadioFreeDAM API" /D "%cd%\src\RadioFreeDAM.Api" cmd /k "dotnet run -c Release --no-build --launch-profile RadioFreeDAM.Api"
 REM Espera a que la API responda (como mucho 40 s) y deja el resultado en logs\05-api.txt
-powershell -NoProfile -Command "$ok=$false; for($i=0;$i -lt 40;$i++){ try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:5080/api/health -TimeoutSec 2; $r.Content | Out-File -Encoding utf8 logs\05-api.txt; $ok=$true; break } catch { Start-Sleep 1 } }; if(-not $ok){ 'LA API NO RESPONDE' | Out-File -Encoding utf8 logs\05-api.txt }"
+set "API_OK="
+for /l %%i in (1,1,40) do if not defined API_OK (
+  curl.exe -s --noproxy "*" -m 2 http://127.0.0.1:5080/api/health > logs\05-api.txt 2>nul && set "API_OK=1" || ping -n 2 127.0.0.1 >nul
+)
+if not defined API_OK echo LA API NO RESPONDE (mira la ventana "RadioFreeDAM API") > logs\05-api.txt
 type logs\05-api.txt
 if exist src\RadioFreeDAM.Api\api-arranque.log type src\RadioFreeDAM.Api\api-arranque.log
 
