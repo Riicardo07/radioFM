@@ -17,6 +17,8 @@ dotnet --list-sdks > logs\01-sdks.txt 2>&1
 dotnet workload list > logs\02-workloads.txt 2>&1
 
 REM Si quedo abierta la API de una ejecucion anterior, se cierra (si no, no se puede recompilar).
+REM Si la app sigue abierta, Windows no deja sobrescribir el .exe: se cierra antes.
+taskkill /f /im RadioFreeDAM.App.exe >nul 2>&1
 taskkill /f /t /fi "WINDOWTITLE eq RadioFreeDAM API*" >nul 2>&1
 for /f "tokens=5" %%p in ('netstat -ano ^| findstr /r /c:":5080 .*LISTENING"') do taskkill /f /pid %%p >nul 2>&1
 del /q src\RadioFreeDAM.Api\api-arranque.log >nul 2>&1
