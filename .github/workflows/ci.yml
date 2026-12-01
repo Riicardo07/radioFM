@@ -108,7 +108,8 @@ jobs:
     env:
       ASPNETCORE_ENVIRONMENT: Development
       Database__Provider: Postgres
-      ConnectionStrings__Default: "Host=localhost;Port=5432;Database=radiofreedam;Username=radio;Password=radio"
+      # Formato URL, como lo da Neon (la API lo convierte al de Npgsql)
+      ConnectionStrings__Default: "postgresql://radio:radio@localhost:5432/radiofreedam?sslmode=disable"
       Jwt__Key: "clave-solo-para-la-prueba-de-ci-0123456789abcdefghijklmnop"
       Discovery__Enabled: "false"
     steps:

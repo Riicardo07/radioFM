@@ -36,7 +36,7 @@ builder.Services.AddDbContext<AppDbContext>((sp, options) =>
         ?? throw new InvalidOperationException("Falta ConnectionStrings:Default en appsettings.json");
 
     if (provider.Equals("Postgres", StringComparison.OrdinalIgnoreCase))
-        options.UseNpgsql(connectionString);   // BD remota (Neon, Supabase, Railway...)
+        options.UseNpgsql(PostgresConnection.Normalize(connectionString)); // BD remota (Neon, Supabase...); admite la URL postgresql://
     else
         options.UseSqlite(connectionString);   // Archivo radiofreedam.db junto a la API
 });
