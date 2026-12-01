@@ -34,3 +34,27 @@ public class PostgresConnectionTests
         Assert.EndsWith("SSL Mode=Require", result);
     }
 }
+
+public class DbStartupMessageTests
+{
+    [Fact]
+    public void Las_contrasenas_no_aparecen_en_los_mensajes()
+    {
+        var masked = RadioFreeDAM.Api.Data.DbInitializer.Mask(
+            "Couldn't set postgresql://neondb_owner:secreta123@ep-x.neon.tech/neondb y Host=x;Password=otra;Database=y");
+
+        Assert.DoesNotContain("secreta123", masked);
+        Assert.DoesNotContain("otra", masked);
+        Assert.Contains("neondb_owner:***@", masked);
+    }
+
+    [Fact]
+    public void Una_cadena_mal_escrita_da_un_mensaje_claro()
+    {
+        var message = RadioFreeDAM.Api.Data.DbInitializer.Explain(
+            new ArgumentException("Couldn't set postgresql://u:secreta@h/db"), "Postgres");
+
+        Assert.Contains("appsettings.Local.json", message);
+        Assert.DoesNotContain("secreta", message);
+    }
+}

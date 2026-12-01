@@ -87,10 +87,22 @@ jobs:
           dotnet-version: 10.0.x
       - name: Instalar las cargas de trabajo de MAUI
         run: dotnet workload install maui-windows maui-android
-      - name: Compilar para Windows
-        run: dotnet build src/RadioFreeDAM.App/RadioFreeDAM.App.csproj -c Debug -f net10.0-windows10.0.19041.0
-      - name: Compilar para Android
-        run: dotnet build src/RadioFreeDAM.App/RadioFreeDAM.App.csproj -c Debug -f net10.0-android
+      - name: Generar el .exe de Windows (el mismo script que usa compilar-y-ejecutar.bat)
+        shell: cmd
+        run: call scripts\publicar-windows.bat
+      - name: Generar el APK de Android (el mismo script que usa compilar-y-ejecutar.bat)
+        shell: cmd
+        run: call scripts\publicar-android.bat
+      - name: Comprobar los instalables
+        shell: pwsh
+        run: |
+          Get-Item dist/windows/RadioFreeDAM.App.exe, dist/android/RadioFreeDAM.apk | Format-Table Name, Length
+          # El .exe arranca (y se cierra) sin errores de dependencias que falten
+          $p = Start-Process dist/windows/RadioFreeDAM.App.exe -PassThru
+          Start-Sleep 20
+          if ($p.HasExited -and $p.ExitCode -ne 0) { throw "La app se ha cerrado con el código $($p.ExitCode)" }
+          if (-not $p.HasExited) { Stop-Process $p.Id }
+
 
   postgres:
     name: API con PostgreSQL (persistencia)

@@ -16,6 +16,10 @@ echo [1/9] Comprobando SDK de .NET...
 dotnet --list-sdks > logs\01-sdks.txt 2>&1
 dotnet workload list > logs\02-workloads.txt 2>&1
 
+REM Si quedo abierta la API de una ejecucion anterior, se cierra (si no, no se puede recompilar).
+taskkill /f /t /fi "WINDOWTITLE eq RadioFreeDAM API*" >nul 2>&1
+del /q src\RadioFreeDAM.Api\api-arranque.log >nul 2>&1
+
 echo [2/9] Compilando la API...
 dotnet build src\RadioFreeDAM.Api\RadioFreeDAM.Api.csproj -c Release > logs\03-api-build.log 2>&1
 if errorlevel 1 (
@@ -47,11 +51,13 @@ if errorlevel 1 (
 
 echo [5/9] Arrancando la API en http://localhost:5080 ...
 start "RadioFreeDAM API" /D "%cd%\src\RadioFreeDAM.Api" cmd /k "dotnet run -c Release --no-build --launch-profile RadioFreeDAM.Api"
+REM Espera a que la API responda (como mucho 40 s) y deja el resultado en logs\05-api.txt
+powershell -NoProfile -Command "$ok=$false; for($i=0;$i -lt 40;$i++){ try { $r=Invoke-WebRequest -UseBasicParsing http://localhost:5080/api/health -TimeoutSec 2; $r.Content | Out-File -Encoding utf8 logs\05-api.txt; $ok=$true; break } catch { Start-Sleep 1 } }; if(-not $ok){ 'LA API NO RESPONDE' | Out-File -Encoding utf8 logs\05-api.txt }"
+type logs\05-api.txt
+if exist src\RadioFreeDAM.Api\api-arranque.log type src\RadioFreeDAM.Api\api-arranque.log
 
 echo [6/9] Generando la app de Windows (.exe autonomo; la primera vez tarda varios minutos)...
-dotnet publish src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -c Release -f net10.0-windows10.0.19041.0 -r win-x64 ^
-  -p:SelfContained=true -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None ^
-  -o dist\windows > logs\04-app-build.log 2>&1
+call scripts\publicar-windows.bat > logs\04-app-build.log 2>&1
 if errorlevel 1 (
   echo ERROR compilando la app de Windows. Mira logs\04-app-build.log
   echo APP_BUILD_FAILED > logs\resultado.txt
@@ -64,15 +70,12 @@ start "" "%cd%\dist\windows\RadioFreeDAM.App.exe"
 echo OK > logs\resultado.txt
 
 echo [8/9] Generando el APK para moviles Android y emuladores (puede tardar; puedes usar la app mientras)...
-dotnet publish src\RadioFreeDAM.App\RadioFreeDAM.App.csproj -c Release -f net10.0-android ^
-  -p:AndroidPackageFormat=apk -o dist\android-build > logs\07-android-build.log 2>&1
+call scripts\publicar-android.bat > logs\07-android-build.log 2>&1
 if errorlevel 1 (
   echo AVISO: la compilacion Android ha fallado. Mira logs\07-android-build.log
   echo ANDROID_FAILED > logs\android.txt
   goto fin
 )
-if not exist dist\android mkdir dist\android
-for %%f in (dist\android-build\*-Signed.apk) do copy /y "%%f" dist\android\RadioFreeDAM.apk >nul
 echo OK > logs\android.txt
 echo APK listo: dist\android\RadioFreeDAM.apk
 

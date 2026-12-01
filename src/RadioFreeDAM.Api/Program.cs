@@ -219,10 +219,33 @@ var app = builder.Build();
 _ = app.Services.GetRequiredService<IOptions<JwtOptions>>().Value;
 
 // Crea la base de datos y las tablas que falten (sin borrar datos existentes).
+// Si la base de datos no responde, se explica claramente (consola + api-arranque.log) en vez de un error largo.
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    DbInitializer.Initialize(db, app.Logger);
+    var provider = app.Configuration["Database:Provider"] ?? "Sqlite";
+    var startupLog = Path.Combine(app.Environment.ContentRootPath, "api-arranque.log");
+    try
+    {
+        DbInitializer.Initialize(db, app.Logger);
+        var where = db.Database.GetDbConnection().DataSource;
+        app.Logger.LogInformation("Base de datos conectada: {Provider} ({Where})", provider, where);
+        TryWrite(startupLog, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} OK · base de datos {provider} conectada ({where})");
+    }
+    catch (Exception ex)
+    {
+        var message = DbInitializer.Explain(ex, provider);
+        app.Logger.LogCritical("{Message}", message);
+        TryWrite(startupLog, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} ERROR · {message}{Environment.NewLine}{ex.GetType().Name}: {DbInitializer.Mask(ex.GetBaseException().Message)}");
+        Console.Error.WriteLine();
+        Console.Error.WriteLine("No se pudo conectar con la base de datos: " + message);
+        Environment.Exit(1);
+    }
+}
+
+static void TryWrite(string path, string text)
+{
+    try { File.WriteAllText(path, text + Environment.NewLine); } catch (IOException) { } catch (UnauthorizedAccessException) { }
 }
 
 // Cualquier excepción no controlada → 500 con mensaje genérico (nunca detalles internos).

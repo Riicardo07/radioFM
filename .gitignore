@@ -32,3 +32,4 @@ src/RadioFreeDAM.Api/cache/
 
 # Instalables generados por el script (exe, apk)
 dist/
+src/RadioFreeDAM.Api/api-arranque.log
