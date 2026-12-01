@@ -91,3 +91,57 @@ jobs:
         run: dotnet build src/RadioFreeDAM.App/RadioFreeDAM.App.csproj -c Debug -f net10.0-windows10.0.19041.0
       - name: Compilar para Android
         run: dotnet build src/RadioFreeDAM.App/RadioFreeDAM.App.csproj -c Debug -f net10.0-android
+
+  postgres:
+    name: API con PostgreSQL (persistencia)
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16
+        env:
+          POSTGRES_USER: radio
+          POSTGRES_PASSWORD: radio
+          POSTGRES_DB: radiofreedam
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U radio" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      Database__Provider: Postgres
+      ConnectionStrings__Default: "Host=localhost;Port=5432;Database=radiofreedam;Username=radio;Password=radio"
+      Jwt__Key: "clave-solo-para-la-prueba-de-ci-0123456789abcdefghijklmnop"
+      Discovery__Enabled: "false"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Compilar
+        run: dotnet build src/RadioFreeDAM.Api/RadioFreeDAM.Api.csproj -c Release
+      - name: Registrar, guardar favorita, reiniciar la API y comprobar que sigue
+        shell: bash
+        run: |
+          set -e
+          start() {
+            dotnet run --project src/RadioFreeDAM.Api -c Release --no-build --no-launch-profile --urls http://localhost:5080 > api.log 2>&1 &
+            echo $! > api.pid
+            for i in $(seq 1 60); do curl -sf http://localhost:5080/api/health >/dev/null && return 0; sleep 1; done
+            cat api.log; exit 1
+          }
+          start
+          curl -sf -X POST http://localhost:5080/api/auth/register -H 'Content-Type: application/json' \
+            -d '{"email":"ci@test.com","password":"Clave1234","displayName":"CI"}' > reg.json
+          TOKEN=$(python3 -c "import json;print(json.load(open('reg.json'))['token'])")
+          curl -sf -X POST http://localhost:5080/api/favorites -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"stationId":"s1","name":"Radio CI","streamUrl":"https://example.com/live"}'
+          curl -sf -X POST http://localhost:5080/api/history -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"kind":"radio","itemId":"s1","name":"Radio CI","playUrl":"https://example.com/live"}'
+          kill $(cat api.pid); sleep 3
+          start
+          curl -sf -X POST http://localhost:5080/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"ci@test.com","password":"Clave1234"}' > login.json
+          TOKEN=$(python3 -c "import json;print(json.load(open('login.json'))['token'])")
+          curl -sf http://localhost:5080/api/favorites -H "Authorization: Bearer $TOKEN" > fav.json
+          curl -sf http://localhost:5080/api/auth/activity -H "Authorization: Bearer $TOKEN" > act.json
+          python3 -c "import json;f=json.load(open('fav.json'));assert len(f)==1 and f[0]['stationId']=='s1', f;print('Favorita conservada tras reiniciar:', f[0]['name'])"
+          python3 -c "import json;a=json.load(open('act.json'));print('Actividad:', [e['type'] for e in a])"
