@@ -80,6 +80,9 @@ public partial class SecurityViewModel(AuthService auth, SignOutService signOut)
         {
             IsBusy = false;
         }
+
+        // El cambio (o el intento fallido) aparece al momento en "Actividad reciente".
+        await LoadActivityAsync();
     }
 
     [RelayCommand]
